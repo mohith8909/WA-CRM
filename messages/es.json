@@ -2026,6 +2026,7 @@
       "deals": "Negocios y moneda",
       "inbox": "Bandeja de entrada",
       "members": "Miembros del equipo",
+      "departments": "Departamentos",
       "api": "Claves de API"
     },
     "groups": {
@@ -3043,5 +3044,49 @@
       "metaApiStatus": "Error de la API de Meta: {status}",
       "syncFailed": "Error al sincronizar las plantillas"
     }
+  },
+  "Departments": {
+    "title": "Departamentos",
+    "description": "Agrupa a tu equipo en departamentos y decide qué departamentos pueden ver los chats de clientes de otros.",
+    "ruleAdmins": "El propietario y los administradores siempre ven todos los chats.",
+    "ruleReception": "Los chats nuevos van al departamento de recepción hasta que alguien los asigne.",
+    "ruleAssigned": "La persona asignada a un chat siempre puede verlo.",
+    "noReceptionWarning": "No hay departamento de recepción, así que los chats nuevos sin asignar son visibles para todos. Elige uno abajo.",
+    "listTitle": "Departamentos y su gente",
+    "newPlaceholder": "Nuevo departamento, p. ej. Diseño gráfico",
+    "add": "Añadir",
+    "empty": "Aún no hay departamentos. Hasta que añadas uno, todos ven todos los chats.",
+    "reception": "Recepción",
+    "makeReception": "Hacer recepción",
+    "renameLabel": "Renombrar {name}",
+    "deleteLabel": "Eliminar {name}",
+    "confirmDelete": "¿Eliminar {name}? Sus chats vuelven al departamento de recepción.",
+    "noMembers": "Aún no hay nadie en este departamento.",
+    "unknownPerson": "Antiguo miembro",
+    "removeMember": "Quitar a {name}",
+    "addMember": "Añadir a alguien a {name}",
+    "addMemberOption": "+ Añadir persona",
+    "adminsNote": "El propietario y los administradores no aparecen: ya lo ven todo.",
+    "gridTitle": "Quién puede ver los chats de quién",
+    "gridHelp": "Cada fila es un departamento. Marca los departamentos cuyos chats también puede ver. Cada departamento siempre ve los suyos.",
+    "gridCorner": "Puede ver →",
+    "gridCell": "{viewer} puede ver los chats de {target}",
+    "own": "Propios",
+    "created": "Se añadió {name}",
+    "deleted": "Se eliminó {name}",
+    "receptionSet": "{name} ahora es recepción",
+    "loadFailed": "No se pudieron cargar los departamentos.",
+    "saveFailed": "No se pudo guardar. Solo el propietario y los administradores pueden cambiar departamentos.",
+    "nameError": {
+      "empty": "Escribe un nombre de departamento.",
+      "tooLong": "Usa menos de 60 caracteres.",
+      "duplicate": "Ya existe un departamento con ese nombre."
+    },
+    "unrouted": "Sin asignar",
+    "routeTitle": "Departamento",
+    "routed": "Movido a {name}",
+    "routedAway": "Entregado a {name}. Ya no está en tu bandeja.",
+    "routeFailed": "No se pudo mover este chat.",
+    "backToReception": "Volver a recepción"
   }
 }

@@ -2026,6 +2026,7 @@
       "deals": "Negócios e moeda",
       "inbox": "Caixa de entrada",
       "members": "Membros da equipe",
+      "departments": "Departamentos",
       "api": "Chaves de API"
     },
     "groups": {
@@ -3043,5 +3044,49 @@
       "metaApiStatus": "Erro da API da Meta: {status}",
       "syncFailed": "Falha ao sincronizar os modelos"
     }
+  },
+  "Departments": {
+    "title": "Departamentos",
+    "description": "Organize sua equipe em departamentos e decida quais departamentos podem ver as conversas de clientes dos outros.",
+    "ruleAdmins": "O proprietário e os administradores sempre veem todas as conversas.",
+    "ruleReception": "Novas conversas vão para o departamento de recepção até alguém encaminhá-las.",
+    "ruleAssigned": "Quem está atribuído a uma conversa sempre pode vê-la.",
+    "noReceptionWarning": "Nenhum departamento de recepção definido, então novas conversas não encaminhadas ficam visíveis para todos. Escolha um abaixo.",
+    "listTitle": "Departamentos e suas pessoas",
+    "newPlaceholder": "Novo departamento, ex.: Design gráfico",
+    "add": "Adicionar",
+    "empty": "Ainda não há departamentos. Até você criar um, todos veem todas as conversas.",
+    "reception": "Recepção",
+    "makeReception": "Tornar recepção",
+    "renameLabel": "Renomear {name}",
+    "deleteLabel": "Excluir {name}",
+    "confirmDelete": "Excluir {name}? As conversas voltam para o departamento de recepção.",
+    "noMembers": "Ninguém neste departamento ainda.",
+    "unknownPerson": "Ex-membro",
+    "removeMember": "Remover {name}",
+    "addMember": "Adicionar alguém a {name}",
+    "addMemberOption": "+ Adicionar pessoa",
+    "adminsNote": "O proprietário e os administradores não aparecem: eles já veem tudo.",
+    "gridTitle": "Quem pode ver as conversas de quem",
+    "gridHelp": "Cada linha é um departamento. Marque os departamentos cujas conversas ele também pode ver. Todo departamento sempre vê as suas.",
+    "gridCorner": "Pode ver →",
+    "gridCell": "{viewer} pode ver as conversas de {target}",
+    "own": "Próprias",
+    "created": "{name} adicionado",
+    "deleted": "{name} excluído",
+    "receptionSet": "{name} agora é a recepção",
+    "loadFailed": "Não foi possível carregar os departamentos.",
+    "saveFailed": "Não foi possível salvar. Só o proprietário e os administradores podem alterar departamentos.",
+    "nameError": {
+      "empty": "Digite um nome de departamento.",
+      "tooLong": "Use menos de 60 caracteres.",
+      "duplicate": "Já existe um departamento com esse nome."
+    },
+    "unrouted": "Não encaminhada",
+    "routeTitle": "Departamento",
+    "routed": "Movida para {name}",
+    "routedAway": "Entregue a {name}. Ela não está mais na sua caixa de entrada.",
+    "routeFailed": "Não foi possível mover esta conversa.",
+    "backToReception": "Voltar para a recepção"
   }
 }

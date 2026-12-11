@@ -60,7 +60,8 @@ CREATE POLICY sso_auto_join_select_admin ON public.sso_auto_join
   FOR SELECT TO authenticated
   USING (is_account_member(account_id, 'admin'));
 
-REVOKE INSERT, UPDATE, DELETE ON public.sso_auto_join FROM authenticated, anon;
+REVOKE ALL ON public.sso_auto_join FROM anon;
+REVOKE INSERT, UPDATE, DELETE ON public.sso_auto_join FROM authenticated;
 GRANT SELECT ON public.sso_auto_join TO authenticated;
 GRANT ALL ON public.sso_auto_join TO service_role;
 

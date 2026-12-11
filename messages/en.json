@@ -2026,6 +2026,7 @@
       "deals": "Deals & currency",
       "inbox": "Inbox",
       "members": "Team members",
+      "departments": "Departments",
       "api": "API keys"
     },
     "groups": {
@@ -3043,5 +3044,49 @@
       "metaApiStatus": "Meta API error: {status}",
       "syncFailed": "Failed to sync templates"
     }
+  },
+  "Departments": {
+    "title": "Departments",
+    "description": "Group your team into departments and decide which departments can see each other's client chats.",
+    "ruleAdmins": "The owner and admins always see every chat.",
+    "ruleReception": "New client chats go to the reception department until someone routes them.",
+    "ruleAssigned": "Whoever a chat is assigned to can always see it.",
+    "noReceptionWarning": "No reception department is set, so new unrouted chats are visible to everyone. Pick one below.",
+    "listTitle": "Departments and their people",
+    "newPlaceholder": "New department, e.g. Graphic Design",
+    "add": "Add",
+    "empty": "No departments yet. Until you add one, everyone sees every chat.",
+    "reception": "Reception",
+    "makeReception": "Make reception",
+    "renameLabel": "Rename {name}",
+    "deleteLabel": "Delete {name}",
+    "confirmDelete": "Delete {name}? Its chats go back to the reception department.",
+    "noMembers": "Nobody in this department yet.",
+    "unknownPerson": "Former member",
+    "removeMember": "Remove {name}",
+    "addMember": "Add someone to {name}",
+    "addMemberOption": "+ Add person",
+    "adminsNote": "The owner and admins aren't listed: they already see everything.",
+    "gridTitle": "Who can see whose chats",
+    "gridHelp": "Each row is a department. Tick the departments whose chats it can also see. Every department always sees its own.",
+    "gridCorner": "Can see →",
+    "gridCell": "{viewer} can see {target} chats",
+    "own": "Own",
+    "created": "Added {name}",
+    "deleted": "Deleted {name}",
+    "receptionSet": "{name} is now reception",
+    "loadFailed": "Couldn't load departments.",
+    "saveFailed": "Couldn't save. Only the owner and admins can change departments.",
+    "nameError": {
+      "empty": "Enter a department name.",
+      "tooLong": "Keep the name under 60 characters.",
+      "duplicate": "A department with that name already exists."
+    },
+    "unrouted": "Unrouted",
+    "routeTitle": "Department",
+    "routed": "Moved to {name}",
+    "routedAway": "Handed over to {name}. It's no longer in your inbox.",
+    "routeFailed": "Couldn't move this chat.",
+    "backToReception": "Back to reception"
   }
 }

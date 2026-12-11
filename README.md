@@ -192,6 +192,8 @@ Key pages:
   trace id to quote to Meta support
 - [Several WABAs on one deployment](./docs/multi-waba.md) — one Meta
   App or several; how `META_APP_SECRET` takes a comma-separated list
+- [Departments](./docs/departments.md) — decide which departments can
+  see which departments' client chats (enforced in the database)
 - [Microsoft 365 login](./docs/microsoft-365-login.md) — staff sign in
   with their work accounts; company-only, optional auto-join
 - [Auth emails](./docs/auth-emails.md) — what Supabase must allow so

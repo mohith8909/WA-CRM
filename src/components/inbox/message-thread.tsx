@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from "react";
+import { DepartmentPicker } from "@/components/inbox/department-picker";
+import { useCan } from "@/hooks/use-can";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { usePresence } from "@/hooks/use-presence";
@@ -194,6 +196,8 @@ export function MessageThread({
   const tQuote = useTranslations("Inbox.replyQuote");
 
   const { user } = useAuth();
+  // Agents and up can hand a chat to another department.
+  const canRoute = useCan("send-messages");
   const { getPresence, getRow, now } = usePresence();
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -1098,6 +1102,20 @@ export function MessageThread({
               />
             </button>
           )}
+
+          {/* Department routing — hidden until departments exist
+              (migration 071). Handing a chat to a department this agent
+              can't see closes it here and refreshes the list. */}
+          <DepartmentPicker
+            key={conversation.id}
+            conversationId={conversation.id}
+            departmentId={conversation.department_id ?? null}
+            canEdit={canRoute}
+            onRouted={(_departmentId, stillVisible) => {
+              if (!stillVisible) onBack?.();
+              onRefresh?.();
+            }}
+          />
 
           {/* Status dropdown */}
           <DropdownMenu>
