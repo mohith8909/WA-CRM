@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useFlip } from "@/hooks/use-flip";
 import { createClient } from "@/lib/supabase/client";
 import {
   CONVERSATION_SELECT,
@@ -101,6 +102,7 @@ export function ConversationList({
   // the fetch runs once on mount so it's fine to read the slightly
   // older value — the very next render updates the ref for any
   // subsequent async completion.
+  const listRef = useRef<HTMLDivElement | null>(null);
   const onConversationsLoadedRef = useRef(onConversationsLoaded);
   useEffect(() => {
     onConversationsLoadedRef.current = onConversationsLoaded;
@@ -199,6 +201,12 @@ export function ConversationList({
 
     return result;
   }, [conversations, filter, now, search, selectedTagIds, selectedCompany]);
+
+  // Slide rows to their new place when the order changes.
+  useFlip(
+    listRef,
+    useMemo(() => filtered.map((c) => c.id).join(","), [filtered]),
+  );
 
   const toggleTag = useCallback((id: string) => {
     setSelectedTagIds((prev) =>
@@ -432,15 +440,18 @@ export function ConversationList({
             <p className="text-sm text-muted-foreground">{t("noConversations")}</p>
           </div>
         ) : (
-          <div className="flex flex-col">
+          <div ref={listRef} className="flex flex-col">
             {filtered.map((conv) => (
-              <ConversationItem
-                key={conv.id}
-                conversation={conv}
-                isActive={conv.id === activeConversationId}
-                onSelect={handleSelect}
-                t={t}
-              />
+              // Wrapper carries the FLIP key: a chat that jumps to the top
+              // on a new message slides there instead of teleporting.
+              <div key={conv.id} data-flip-key={conv.id}>
+                <ConversationItem
+                  conversation={conv}
+                  isActive={conv.id === activeConversationId}
+                  onSelect={handleSelect}
+                  t={t}
+                />
+              </div>
             ))}
           </div>
         )}

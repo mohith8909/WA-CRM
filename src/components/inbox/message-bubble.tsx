@@ -53,6 +53,8 @@ interface MessageBubbleProps {
    * stays inline and non-clickable.
    */
   onOpenMedia?: (messageId: string) => void;
+  /** Play the fade-and-rise entrance (new messages only). */
+  animateIn?: boolean;
 }
 
 /**
@@ -134,12 +136,24 @@ function failureReason(message: Message): string | null {
     : message.error_title;
 }
 
-function StatusIcon({
+function StatusIcon(props: {
+  status: Message["status"];
+  /** Tooltip for the failed state — Meta's reason, when we have one. */
+  title?: string | null;
+}) {
+  // Keyed by status, so ✓ → ✓✓ → read crossfades instead of swapping.
+  return (
+    <span key={props.status ?? "none"} className="motion-fade inline-flex">
+      <StatusGlyph {...props} />
+    </span>
+  );
+}
+
+function StatusGlyph({
   status,
   title,
 }: {
   status: Message["status"];
-  /** Tooltip for the failed state — Meta's reason, when we have one. */
   title?: string | null;
 }) {
   switch (status) {
@@ -379,6 +393,7 @@ export function MessageBubble({
   reactions,
   onToggleReaction,
   onOpenMedia,
+  animateIn = false,
 }: MessageBubbleProps) {
   const t = useTranslations("Inbox.bubble");
 
@@ -393,11 +408,15 @@ export function MessageBubble({
       className={cn(
         "flex flex-col",
         isAgent ? "items-end" : "items-start",
+        animateIn && "motion-rise",
       )}
     >
       <div
         className={cn(
-          "relative rounded-2xl px-3 py-2",
+          // A message still on its way shows at 70% and settles to solid
+          // once WhatsApp accepts it.
+          "relative rounded-2xl px-3 py-2 transition-opacity duration-200 ease-studio",
+          message.status === "sending" && "opacity-70",
           isAgent
             ? // `bubble-out` re-points --primary at a calm tinted surface
               // (globals.css), so sent messages read as ours without

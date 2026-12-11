@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import { useRef } from 'react'
+import { useFlip } from '@/hooks/use-flip'
 import { CheckCircle2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
@@ -38,6 +40,8 @@ export function ReplyQueueCard({ data, now }: { data: DashboardOverview | null; 
   const t = useTranslations('Dashboard.overview.queue')
   const formatDuration = useFormatDuration()
   const names = new Map((data?.replies.team ?? []).map((m) => [m.userId, m.name]))
+  const listRef = useRef<HTMLUListElement | null>(null)
+  useFlip(listRef, (data?.attention.queue ?? []).map((q) => q.conversationId).join(','))
 
   return (
     <Card className="h-full">
@@ -60,14 +64,15 @@ export function ReplyQueueCard({ data, now }: { data: DashboardOverview | null; 
         ) : data.attention.queue.length === 0 ? (
           <EmptyState icon={CheckCircle2} title={t('empty')} hint={t('emptyHint')} className="mx-2 flex-1" />
         ) : (
-          <ul className="space-y-0.5">
+          // Answered chats leave and the rest slide up to close the gap.
+          <ul ref={listRef} className="space-y-0.5">
             {data.attention.queue.map((q) => {
               const waited = minutesBetween(q.waitingSince, now)
               const windowLeft = (new Date(q.windowClosesAt).getTime() - now) / 60_000
               const name = q.contactName || q.contactPhone || t('unknownContact')
               const assignee = q.assignedAgentId ? names.get(q.assignedAgentId) : null
               return (
-                <li key={q.conversationId}>
+                <li key={q.conversationId} data-flip-key={q.conversationId} className="motion-fade">
                   <Link
                     href={`/inbox?c=${q.conversationId}`}
                     className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"

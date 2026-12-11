@@ -198,6 +198,10 @@ export function MessageThread({
   const { user } = useAuth();
   // Agents and up can hand a chat to another department.
   const canRoute = useCan("send-messages");
+  // When the open thread finished its first load. Messages created after
+  // this moment (incoming or just sent) get the fade-and-rise entrance;
+  // the history that was already there does not.
+  const [openedAt, setOpenedAt] = useState(0);
   const { getPresence, getRow, now } = usePresence();
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -298,20 +302,21 @@ export function MessageThread({
 
   // 24-hour session timer
   const sessionInfo = useMemo(() => {
-    if (!messages.length) return { expired: false, remaining: "" };
+    if (!messages.length) return { expired: false, closingSoon: false, remaining: "" };
 
     // Find last customer message
     const lastCustomerMsg = [...messages]
       .reverse()
       .find((m) => m.sender_type === "customer");
 
-    if (!lastCustomerMsg) return { expired: true, remaining: tTimer("noCustomerMessages") };
+    if (!lastCustomerMsg)
+      return { expired: true, closingSoon: false, remaining: tTimer("noCustomerMessages") };
 
     const hoursSince = differenceInHours(new Date(), new Date(lastCustomerMsg.created_at));
     const expired = hoursSince >= 24;
 
     if (expired) {
-      return { expired: true, remaining: tTimer("expired") };
+      return { expired: true, closingSoon: false, remaining: tTimer("expired") };
     }
 
     const hoursLeft = 24 - hoursSince;
@@ -320,7 +325,9 @@ export function MessageThread({
         ? tTimer("xhRemaining", { hours: Math.floor(hoursLeft) })
         : tTimer("xmRemaining", { minutes: Math.floor(hoursLeft * 60) });
 
-    return { expired, remaining };
+    // Last two hours of the free reply window: the badge turns amber
+    // once (a colour transition, no blinking).
+    return { expired, closingSoon: hoursLeft <= 2, remaining };
   }, [messages, tTimer]);
 
   // Store latest callback in a ref so fetchMessages doesn't need to
@@ -365,6 +372,7 @@ export function MessageThread({
 
     (async () => {
       setLoading(true);
+      setOpenedAt(Date.now());
 
       const { data, error } = await supabase
         .from("messages")
@@ -1044,8 +1052,12 @@ export function MessageThread({
           <Badge
             variant="outline"
             className={cn(
-              "ml-1 hidden gap-1 border-border text-[10px] sm:inline-flex sm:ml-2",
-              sessionInfo.expired ? "text-status-critical" : "text-muted-foreground"
+              "ml-1 hidden gap-1 border-border text-[10px] transition-colors duration-300 ease-studio sm:inline-flex sm:ml-2",
+              sessionInfo.expired
+                ? "text-status-critical"
+                : sessionInfo.closingSoon
+                  ? "border-status-warning/40 text-status-warning"
+                  : "text-muted-foreground"
             )}
           >
             <Clock className="h-3 w-3" />
@@ -1223,7 +1235,8 @@ export function MessageThread({
             </p>
           </div>
         ) : (
-          <div className="space-y-4">
+          // Keyed by conversation so switching chats is a quick crossfade.
+          <div key={conversation.id} className="motion-fade space-y-4">
             {hasOlderMessages && onOlderMessagesLoaded && (
               <div className="flex justify-center">
                 <Button
@@ -1277,6 +1290,9 @@ export function MessageThread({
                       >
                         <MessageBubble
                           message={msg}
+                          animateIn={
+                            openedAt > 0 && Date.parse(msg.created_at) > openedAt
+                          }
                           template={
                             msg.content_type === "template"
                               ? matchMessageTemplate(msg, sentTemplates)

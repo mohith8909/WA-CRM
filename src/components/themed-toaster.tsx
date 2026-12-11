@@ -38,7 +38,8 @@ export function ThemedToaster() {
   return (
     <Toaster
       theme={isClient ? mode : DEFAULT_MODE}
-      position="top-right"
+      position="bottom-right"
+      duration={4000}
       toastOptions={{
         style: {
           background: "var(--popover)",

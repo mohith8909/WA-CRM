@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -40,6 +40,27 @@ export function PipelineBoard({
 }: PipelineBoardProps) {
   const { defaultCurrency } = useAuth();
   const [activeDealId, setActiveDealId] = useState<string | null>(null);
+  // Deals that just changed stage (dragged here, or moved by someone
+  // else or by an approval automation) get one soft ring, then settle.
+  const [landedIds, setLandedIds] = useState<Set<string>>(() => new Set());
+  const prevStageById = useRef<Map<string, string> | null>(null);
+
+  useEffect(() => {
+    const prev = prevStageById.current;
+    const next = new Map(deals.map((d) => [d.id, d.stage_id]));
+    prevStageById.current = next;
+    if (!prev) return;
+    const moved = deals
+      .filter((d) => prev.has(d.id) && prev.get(d.id) !== d.stage_id)
+      .map((d) => d.id);
+    if (moved.length === 0) return;
+    const show = requestAnimationFrame(() => setLandedIds(new Set(moved)));
+    const clear = setTimeout(() => setLandedIds(new Set()), 700);
+    return () => {
+      cancelAnimationFrame(show);
+      clearTimeout(clear);
+    };
+  }, [deals]);
 
   const sortedStages = useMemo(
     () => [...stages].sort((a, b) => a.position - b.position),
@@ -120,6 +141,7 @@ export function PipelineBoard({
               currency={defaultCurrency}
               onAddDeal={onAddDeal}
               onEditDeal={onEditDeal}
+              landedIds={landedIds}
             />
           );
         })}
@@ -128,11 +150,12 @@ export function PipelineBoard({
       <DragOverlay
         dropAnimation={{
           duration: 200,
-          easing: "cubic-bezier(0.2, 0, 0, 1)",
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
         {activeDeal ? (
-          <div className="opacity-90">
+          // Held card lifts slightly: a hair larger, tilted 1°, deeper shadow.
+          <div className="rotate-1 scale-[1.02] cursor-grabbing">
             <DealCard
               deal={activeDeal}
               stage={
@@ -194,6 +217,7 @@ function StageColumn({
   currency,
   onAddDeal,
   onEditDeal,
+  landedIds,
 }: {
   stage: PipelineStage;
   deals: Deal[];
@@ -201,6 +225,7 @@ function StageColumn({
   currency: string;
   onAddDeal: (stageId: string) => void;
   onEditDeal: (deal: Deal) => void;
+  landedIds: Set<string>;
 }) {
   const t = useTranslations("Pipelines.board");
   const { setNodeRef, isOver } = useDroppable({ id: stage.id });
@@ -228,10 +253,9 @@ function StageColumn({
 
       <div
         ref={setNodeRef}
-        className={`mt-3 flex flex-1 flex-col gap-2 rounded-lg transition-[color,background-color,border-color,box-shadow,opacity,transform] ${
-          isOver
-            ? "bg-muted/40 outline outline-1 outline-dashed outline-foreground/30 outline-offset-2"
-            : ""
+        // The drop target's dashed outline fades in rather than popping.
+        className={`mt-3 flex flex-1 flex-col gap-2 rounded-lg outline outline-1 outline-dashed outline-offset-2 transition-[background-color,outline-color] duration-200 ease-studio ${
+          isOver ? "bg-muted/40 outline-foreground/30" : "outline-transparent"
         }`}
       >
         {deals.length === 0 ? (
@@ -245,6 +269,7 @@ function StageColumn({
               deal={deal}
               stage={stage}
               onEdit={onEditDeal}
+              landed={landedIds.has(deal.id)}
             />
           ))
         )}
@@ -267,10 +292,12 @@ function DraggableDealCard({
   deal,
   stage,
   onEdit,
+  landed,
 }: {
   deal: Deal;
   stage: PipelineStage;
   onEdit: (deal: Deal) => void;
+  landed: boolean;
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: deal.id,
@@ -282,6 +309,7 @@ function DraggableDealCard({
       {...listeners}
       {...attributes}
       style={{ opacity: isDragging ? 0.3 : 1, touchAction: "none" }}
+      className={landed ? "motion-land rounded-xl" : undefined}
     >
       <DealCard deal={deal} stage={stage} onEdit={onEdit} />
     </div>

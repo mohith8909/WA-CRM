@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/use-auth'
 import { useRealtime } from '@/hooks/use-realtime'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { loadActivity } from '@/lib/dashboard/queries'
 import type { ActivityItem } from '@/lib/dashboard/types'
@@ -120,7 +121,11 @@ function DashboardPageInner() {
     [router, searchParams],
   )
 
-  const data = overview?.days === range ? overview : null
+  // Keep showing the previous range's numbers (dimmed) while the new
+  // range loads, so figures and bars morph to their new values instead
+  // of flashing back to skeletons.
+  const data = overview
+  const stale = overview != null && overview.days !== range
 
   const onlineCount = useMemo(
     () =>
@@ -154,7 +159,13 @@ function DashboardPageInner() {
       {data && needsSetup(data.setup) ? (
         <SetupChecklist setup={data.setup} />
       ) : (
-        <>
+        <div
+          className={cn(
+            'space-y-4 transition-opacity duration-200 ease-studio',
+            stale && 'opacity-60',
+          )}
+          aria-busy={stale}
+        >
           <AttentionRow data={data} now={now} onlineCount={onlineCount} />
           <KpiRow data={data} currency={defaultCurrency} />
 
@@ -172,7 +183,7 @@ function DashboardPageInner() {
           </div>
 
           <ActivityFeed items={activity} loading={activityLoading} />
-        </>
+        </div>
       )}
     </div>
   )

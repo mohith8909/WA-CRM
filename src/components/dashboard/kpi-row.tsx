@@ -8,6 +8,7 @@ import {
   ratio,
   type DashboardOverview,
 } from '@/lib/dashboard/overview'
+import { CountUp } from './count-up'
 import { KpiTile, KpiTileSkeleton, TargetBar } from './kpi-tile'
 import { useFormatDuration } from './use-format-duration'
 
@@ -43,7 +44,7 @@ export function KpiRow({
       <KpiTile
         title={t('newConversations')}
         info={t('newConversationsInfo')}
-        value={format.number(kpis.newConversations)}
+        value={<CountUp value={kpis.newConversations} format={(n) => format.number(Math.round(n))} />}
         change={compare(kpis.newConversations, kpis.newConversationsPrevious)}
         comparisonLabel={comparisonLabel}
         footer={null}
@@ -51,7 +52,13 @@ export function KpiRow({
       <KpiTile
         title={t('medianReply')}
         info={t('medianReplyInfo')}
-        value={replies.medianHuman == null ? t('none') : formatDuration(replies.medianHuman)}
+        value={
+          replies.medianHuman == null ? (
+            t('none')
+          ) : (
+            <CountUp value={replies.medianHuman} format={(n) => formatDuration(Math.round(n))} />
+          )
+        }
         change={compare(replies.medianHuman, replies.medianHumanPrevious, true)}
         comparisonLabel={comparisonLabel}
         footer={<TargetBar value={replies.medianHuman} target={data.replyTargetMinutes} />}
@@ -59,7 +66,7 @@ export function KpiRow({
       <KpiTile
         title={t('resolved')}
         info={t('resolvedInfo')}
-        value={format.number(kpis.resolved)}
+        value={<CountUp value={kpis.resolved} format={(n) => format.number(Math.round(n))} />}
         change={compare(kpis.resolved, kpis.resolvedPrevious)}
         comparisonLabel={comparisonLabel}
         footer={null}
@@ -67,7 +74,7 @@ export function KpiRow({
       <KpiTile
         title={t('dealsWon')}
         info={t('dealsWonInfo')}
-        value={format.number(kpis.dealsWon)}
+        value={<CountUp value={kpis.dealsWon} format={(n) => format.number(Math.round(n))} />}
         unit={formatCurrency(kpis.dealsWonValue, currency)}
         change={compare(kpis.dealsWon, kpis.dealsWonPrevious)}
         comparisonLabel={comparisonLabel}
@@ -76,7 +83,9 @@ export function KpiRow({
       <KpiTile
         title={t('readRate')}
         info={t('readRateInfo')}
-        value={readRate == null ? t('none') : percent(readRate)}
+        value={
+          readRate == null ? t('none') : <CountUp value={readRate} format={(n) => percent(n)} />
+        }
         change={compare(readRate, readRatePrevious)}
         comparisonLabel={comparisonLabel}
         footer={

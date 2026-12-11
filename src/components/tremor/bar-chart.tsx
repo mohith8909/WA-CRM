@@ -23,6 +23,7 @@
 "use client"
 
 import React from "react"
+import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import {
   Bar,
@@ -564,6 +565,7 @@ interface BarChartProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
   (props, forwardedRef) => {
+    const reduceMotion = useReducedMotion()
     const {
       data = [],
       categories = [],
@@ -869,7 +871,11 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
                 type="linear"
                 dataKey={category}
                 stackId={stacked ? "stack" : undefined}
-                isAnimationActive={false}
+                // Bars grow from the baseline on first draw and morph to new
+                // values when the data changes (unslop motion pass).
+                isAnimationActive={!reduceMotion}
+                animationDuration={500}
+                animationEasing="ease-out"
                 fill=""
                 shape={(props: any) =>
                   renderShape(props, activeBar, activeLegend, layout)

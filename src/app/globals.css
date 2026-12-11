@@ -56,6 +56,8 @@
   --color-status-warning: var(--status-warning);
   --color-status-serious: var(--status-serious);
   --color-status-critical: var(--status-critical);
+  /* Motion: one easing curve for the whole app (unslop tokens). */
+  --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -272,6 +274,68 @@ html[data-theme="rose"] {
 html[data-mode="light"] .bubble-out {
   --primary: #dfe9fb;
   --primary-foreground: #171717;
+}
+
+/* ============================================================
+ * MOTION — one curve, short durations, only motion that explains
+ * something. Everything collapses to instant under the OS
+ * "reduce motion" setting.
+ * ============================================================ */
+:root {
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-enter: 300ms;
+}
+
+@keyframes motion-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes motion-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes motion-land {
+  0% { box-shadow: 0 0 0 0 rgb(76 195 138 / 0); }
+  30% { box-shadow: 0 0 0 3px rgb(76 195 138 / 0.45); }
+  100% { box-shadow: 0 0 0 0 rgb(76 195 138 / 0); }
+}
+
+/* A new chat bubble: fade and rise 8px. */
+.motion-rise {
+  animation: motion-rise 240ms var(--motion-ease) both;
+}
+/* Swapping one thread for another: a quick crossfade, no slide. */
+.motion-fade {
+  animation: motion-fade var(--motion-fast) var(--motion-ease) both;
+}
+/* A deal that just landed in a new stage: one soft green ring. */
+.motion-land {
+  animation: motion-land 400ms var(--motion-ease) both;
+}
+/* Skeletons stay invisible for the first 300ms, so fast loads never flicker. */
+.motion-delayed {
+  animation: motion-fade 160ms var(--motion-ease) 300ms both;
+}
+
+/* Skeleton: hidden for 300ms, then a slow pulse (a live wait). */
+.motion-skeleton {
+  animation:
+    motion-fade 160ms var(--motion-ease) 300ms both,
+    pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 460ms infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @layer base {
