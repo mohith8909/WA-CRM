@@ -103,4 +103,48 @@ describe('GET /auth/callback', () => {
     expect(res.headers.get('location')).toBe('/join/token-1');
     expect(res.headers.get('cache-control')).toBe('no-store');
   });
+
+  describe('ALLOWED_EMAIL_DOMAINS', () => {
+    const signOut = vi.fn();
+    beforeEach(() => {
+      vi.stubEnv('ALLOWED_EMAIL_DOMAINS', 'youragency.in');
+      signOut.mockResolvedValue({ error: null });
+      mocks.createClient.mockResolvedValue({
+        auth: {
+          exchangeCodeForSession: mocks.exchangeCodeForSession,
+          verifyOtp: mocks.verifyOtp,
+          signOut,
+        },
+      });
+    });
+
+    it('lets a company address through', async () => {
+      mocks.exchangeCodeForSession.mockResolvedValue({
+        data: { user: { email: 'asha@YourAgency.in' } },
+        error: null,
+      });
+      const res = await GET(request('code=abc'));
+      expect(signOut).not.toHaveBeenCalled();
+      expect(res.headers.get('location')).toBe('/dashboard');
+      vi.unstubAllEnvs();
+    });
+
+    it('signs out an outside address and explains why', async () => {
+      mocks.exchangeCodeForSession.mockResolvedValue({
+        data: { user: { email: 'someone@gmail.com' } },
+        error: null,
+      });
+      const res = await GET(request('code=abc'));
+      expect(signOut).toHaveBeenCalled();
+      expect(res.headers.get('location')).toBe('/login?error=domain_not_allowed');
+      vi.unstubAllEnvs();
+    });
+
+    it('refuses when the exchange returns no email', async () => {
+      mocks.exchangeCodeForSession.mockResolvedValue({ data: {}, error: null });
+      const res = await GET(request('code=abc'));
+      expect(res.headers.get('location')).toBe('/login?error=domain_not_allowed');
+      vi.unstubAllEnvs();
+    });
+  });
 });

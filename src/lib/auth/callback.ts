@@ -24,7 +24,9 @@ export type CallbackFailure =
   /** Supabase itself reported the link expired (`error_code=otp_expired`). */
   | 'link_expired'
   /** No `code` / `token_hash` at all, a bad `type`, or the exchange failed. */
-  | 'link_invalid';
+  | 'link_invalid'
+  /** Signed in with an email outside ALLOWED_EMAIL_DOMAINS (src/lib/auth/microsoft.ts). */
+  | 'domain_not_allowed';
 
 const MAX_NEXT_LENGTH = 2048;
 

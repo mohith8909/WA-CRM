@@ -16,6 +16,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { MessageSquare, UsersRound } from "lucide-react";
+import {
+  AuthDivider,
+  MicrosoftSignInButton,
+} from "@/components/auth/microsoft-sign-in-button";
+import { getAuthProviders } from "@/lib/auth/microsoft";
 
 // `useSearchParams` opts the component out of static prerendering
 // unless it sits under a Suspense boundary. We split the form into
@@ -45,7 +50,12 @@ function LoginPageInner() {
       ? t("linkExpired")
       : linkError === "link_invalid"
         ? t("linkInvalid")
-        : null;
+        : linkError === "domain_not_allowed"
+          ? t("domainNotAllowed")
+          : null;
+  // Which sign-in methods this deployment offers
+  // (NEXT_PUBLIC_AUTH_PROVIDERS, see src/lib/auth/microsoft.ts).
+  const providers = getAuthProviders();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -104,12 +114,19 @@ function LoginPageInner() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {linkErrorMessage && !error && (
+            <div className="mb-4 rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
+              {linkErrorMessage}
+            </div>
+          )}
+
+          {providers.microsoft && (
+            <MicrosoftSignInButton inviteToken={inviteToken} />
+          )}
+          {providers.microsoft && providers.password && <AuthDivider />}
+
+          {providers.password && (
           <form onSubmit={handleLogin} className="flex flex-col gap-4">
-            {linkErrorMessage && !error && (
-              <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
-                {linkErrorMessage}
-              </div>
-            )}
             {error && (
               <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
                 {error}
@@ -161,7 +178,9 @@ function LoginPageInner() {
               {loading ? t('signingIn') : t('signIn')}
             </Button>
           </form>
+          )}
 
+          {providers.password && (
           <p className="mt-6 text-center text-sm text-muted-foreground">
             {t('noAccount')}{" "}
             <Link
@@ -175,6 +194,7 @@ function LoginPageInner() {
               {t('createAccount')}
             </Link>
           </p>
+          )}
         </CardContent>
       </Card>
     </div>

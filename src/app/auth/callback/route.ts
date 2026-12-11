@@ -37,6 +37,10 @@ import {
   relativeRedirect,
   safeNextPath,
 } from '@/lib/auth/callback';
+import {
+  isEmailDomainAllowed,
+  parseAllowedDomains,
+} from '@/lib/auth/microsoft';
 
 // Session exchange is per-request by definition; never prerender.
 export const dynamic = 'force-dynamic';
@@ -56,7 +60,7 @@ export async function GET(request: Request) {
   }
 
   const supabase = await createClient();
-  const { error } =
+  const { data, error } =
     link.kind === 'code'
       ? await supabase.auth.exchangeCodeForSession(link.code)
       : await supabase.auth.verifyOtp({
@@ -74,6 +78,19 @@ export async function GET(request: Request) {
       message: error.message,
     });
     return relativeRedirect(loginFailurePath('link_invalid'));
+  }
+
+  // Optional company-only gate (ALLOWED_EMAIL_DOMAINS). Every Microsoft
+  // sign-in and every emailed link passes through here, so a session
+  // for an outside address is ended before it reaches the app. The
+  // primary control is still the single-tenant Azure provider in
+  // Supabase; this is defence in depth and catches personal Microsoft
+  // accounts if the provider is ever left multi-tenant.
+  const allowed = parseAllowedDomains(process.env.ALLOWED_EMAIL_DOMAINS);
+  if (allowed.size > 0 && !isEmailDomainAllowed(data?.user?.email, allowed)) {
+    console.warn('[GET /auth/callback] email domain not allowed');
+    await supabase.auth.signOut();
+    return relativeRedirect(loginFailurePath('domain_not_allowed'));
   }
 
   return relativeRedirect(next);

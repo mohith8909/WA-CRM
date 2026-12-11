@@ -16,6 +16,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { MessageSquare, CheckCircle, UsersRound } from "lucide-react";
+import {
+  AuthDivider,
+  MicrosoftSignInButton,
+} from "@/components/auth/microsoft-sign-in-button";
+import { getAuthProviders } from "@/lib/auth/microsoft";
 
 // `useSearchParams` opts the component out of static prerendering
 // unless wrapped in Suspense — same pattern as /login.
@@ -35,6 +40,7 @@ function SignupPageInner() {
   // sends the verified user to /join/<token> so they land on the
   // redeem step instead of being dropped on /dashboard.
   const inviteToken = searchParams.get("invite");
+  const providers = getAuthProviders();
   const t = useTranslations("SignupPage");
 
   const [fullName, setFullName] = useState("");
@@ -158,6 +164,16 @@ function SignupPageInner() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {/* With Microsoft sign-in there is no separate sign-up: the
+              first Microsoft sign-in creates the user. In Microsoft-only
+              mode (NEXT_PUBLIC_AUTH_PROVIDERS=microsoft) the email form
+              is hidden entirely. */}
+          {providers.microsoft && (
+            <MicrosoftSignInButton inviteToken={inviteToken} />
+          )}
+          {providers.microsoft && providers.password && <AuthDivider />}
+
+          {providers.password && (
           <form onSubmit={handleSignup} className="flex flex-col gap-4">
             {error && (
               <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
@@ -233,6 +249,7 @@ function SignupPageInner() {
               {loading ? t("creating") : t("submit")}
             </Button>
           </form>
+          )}
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
             {t("haveAccount")}{" "}
