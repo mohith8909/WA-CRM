@@ -105,7 +105,7 @@ export function TeamCard({ data, now }: { data: DashboardOverview | null; now: n
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <Avatar size="sm">
-                        <AvatarFallback className="bg-primary-soft text-primary">
+                        <AvatarFallback className="bg-muted text-foreground">
                           <Sparkles className="size-3" />
                         </AvatarFallback>
                       </Avatar>

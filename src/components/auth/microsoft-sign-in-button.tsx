@@ -72,7 +72,7 @@ export function MicrosoftSignInButton({
 export function AuthDivider() {
   const t = useTranslations('MicrosoftSignIn');
   return (
-    <div className="text-muted-foreground my-4 flex items-center gap-3 text-xs uppercase">
+    <div className="text-muted-foreground my-4 flex items-center gap-3 text-xs">
       <span className="bg-border h-px flex-1" />
       {t('or')}
       <span className="bg-border h-px flex-1" />

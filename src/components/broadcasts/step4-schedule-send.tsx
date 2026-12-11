@@ -145,7 +145,7 @@ export function Step4ScheduleSend({
           </div>
           <div className="h-1.5 w-full rounded-full bg-muted">
             <div
-              className="h-1.5 rounded-full bg-primary transition-all duration-300"
+              className="h-1.5 rounded-full bg-primary transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-300"
               style={{ width: `${progress}%` }}
             />
           </div>

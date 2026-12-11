@@ -68,7 +68,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
         >
           <Menu className="h-5 w-5" />
         </button>
-        <h1 className="truncate text-base font-semibold text-foreground sm:text-lg">
+        <h1 className="truncate text-base font-medium text-foreground sm:text-lg">
           {t(titleKey as string)}
         </h1>
       </div>
@@ -88,7 +88,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
                 alt={profile.full_name ?? t("defaultAvatar")}
               />
             ) : null}
-            <AvatarFallback className="bg-primary/10 text-sm font-medium text-primary">
+            <AvatarFallback className="bg-muted text-sm font-medium text-foreground">
               {initial}
             </AvatarFallback>
           </Avatar>

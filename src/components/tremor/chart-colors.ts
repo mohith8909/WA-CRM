@@ -14,6 +14,44 @@
 export type ColorUtility = "bg" | "stroke" | "fill" | "text"
 
 export const chartColors = {
+  // Studio palette (unslop pass): the theme accent, a quiet neutral,
+  // and the four swatches. Prefer these over raw Tailwind hues.
+  primary: {
+    bg: "bg-primary",
+    stroke: "stroke-primary",
+    fill: "fill-primary",
+    text: "text-primary",
+  },
+  neutral: {
+    bg: "bg-chart-3",
+    stroke: "stroke-chart-2",
+    fill: "fill-chart-3",
+    text: "text-muted-foreground",
+  },
+  swatchBlue: {
+    bg: "bg-swatch-blue",
+    stroke: "stroke-swatch-blue",
+    fill: "fill-swatch-blue",
+    text: "text-swatch-blue",
+  },
+  swatchOrange: {
+    bg: "bg-swatch-orange",
+    stroke: "stroke-swatch-orange",
+    fill: "fill-swatch-orange",
+    text: "text-swatch-orange",
+  },
+  swatchPurple: {
+    bg: "bg-swatch-purple",
+    stroke: "stroke-swatch-purple",
+    fill: "fill-swatch-purple",
+    text: "text-swatch-purple",
+  },
+  swatchGreen: {
+    bg: "bg-swatch-green",
+    stroke: "stroke-swatch-green",
+    fill: "fill-swatch-green",
+    text: "text-swatch-green",
+  },
   blue: {
     bg: "bg-blue-500",
     stroke: "stroke-blue-500",

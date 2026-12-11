@@ -42,17 +42,15 @@ import {
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
+// Studio swatches (blue, orange, purple, green) plus a grey for
+// neutral stages like "Brief" or "Lost". Stored as hex because stage
+// colours live in the database and also render in other themes.
 const STAGE_COLORS = [
-  "#3b82f6",
-  "#6366f1",
-  "#8b5cf6",
-  "#ec4899",
-  "#f43f5e",
-  "#f97316",
-  "#eab308",
-  "#22c55e",
-  "#14b8a6",
-  "#06b6d4",
+  "#5b8def",
+  "#e08a3c",
+  "#9a84e0",
+  "#4cc38a",
+  "#8a8f98",
 ];
 
 interface PipelineSettingsProps {
@@ -311,7 +309,7 @@ export function PipelineSettings({
                       key={color}
                       type="button"
                       onClick={() => setNewStageColor(color)}
-                      className="h-5 w-5 rounded-full border-2 transition-transform hover:scale-110"
+                      className="h-5 w-5 rounded-full border-2 transition-transform"
                       style={{
                         backgroundColor: color,
                         borderColor:
@@ -477,7 +475,7 @@ function ColorSwatch({
                   onChange(c);
                   setOpen(false);
                 }}
-                className="h-5 w-5 rounded-full border-2 transition-transform hover:scale-110"
+                className="h-5 w-5 rounded-full border-2 transition-transform"
                 style={{
                   backgroundColor: c,
                   borderColor:

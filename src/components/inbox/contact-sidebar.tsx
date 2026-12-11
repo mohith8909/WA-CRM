@@ -1,5 +1,6 @@
 "use client";
 
+import { SwatchChip } from "@/components/ui/swatch-chip";
 import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -229,7 +230,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
           {/* Tags */}
           <div>
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <div className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground">
                 <TagIcon className="h-3 w-3" />
                 {tSidebar("tags")}
               </div>
@@ -313,7 +314,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
 
           {/* Active Deals */}
           <div>
-            <div className="flex items-center gap-2 px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground">
               <DollarSign className="h-3 w-3" />
               {tSidebar("deals")}
             </div>
@@ -335,13 +336,8 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                         {deal.value.toLocaleString()}
                       </span>
                       {deal.stage && (
-                        <span
-                          className="rounded-full px-1.5 py-0.5 text-[10px]"
-                          style={{
-                            backgroundColor: `${deal.stage.color}20`,
-                            color: deal.stage.color,
-                          }}
-                        >
+                        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <SwatchChip color={deal.stage.color} />
                           {deal.stage.name}
                         </span>
                       )}
@@ -357,7 +353,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
 
           {/* Notes */}
           <div>
-            <div className="flex items-center gap-2 px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground">
               <StickyNote className="h-3 w-3" />
               {tSidebar("notes")}
             </div>

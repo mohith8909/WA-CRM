@@ -8,7 +8,7 @@ import { Loader2, FileText, ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 const categoryColors: Record<string, string> = {
-  Marketing: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
+  Marketing: 'bg-swatch-purple/10 text-swatch-purple border-swatch-purple/20',
   Utility: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
   Authentication: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
 };
@@ -92,7 +92,7 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
               <button
                 key={template.id}
                 onClick={() => onSelect(template)}
-                className={`flex flex-col gap-3 rounded-xl border p-4 text-left transition-all ${
+                className={`flex flex-col gap-3 rounded-xl border p-4 text-left transition-[color,background-color,border-color,box-shadow,opacity,transform] ${
                   isSelected
                     ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
                     : 'border-border bg-card/50 hover:border-border hover:bg-card'

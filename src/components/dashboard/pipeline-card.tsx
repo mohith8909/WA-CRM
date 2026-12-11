@@ -1,5 +1,6 @@
 'use client'
 
+import { SwatchChip } from '@/components/ui/swatch-chip'
 import Link from 'next/link'
 import { useState } from 'react'
 import { AlertTriangle, GitBranch } from 'lucide-react'
@@ -75,18 +76,23 @@ export function PipelineCard({
         ) : (
           <ul className="space-y-2.5">
             {stages.map((s) => (
-              <li key={s.id} className="grid grid-cols-[6.5rem_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+              <li key={s.id} className="grid grid-cols-[9rem_minmax(0,1fr)_auto] items-center gap-3 text-sm">
                 <div className="min-w-0">
-                  <p className="truncate text-foreground">{s.name}</p>
-                  <p className="text-xs text-muted-foreground">{t('deals', { count: s.dealCount })}</p>
+                  <p className="flex items-center gap-2 truncate text-foreground">
+                    <SwatchChip color={s.color} />
+                    <span className="truncate">{s.name}</span>
+                  </p>
+                  <p className="pl-[18px] text-xs text-muted-foreground">{t('deals', { count: s.dealCount })}</p>
                 </div>
-                <div className="h-4 rounded bg-muted">
+                {/* Each bar carries its stage's swatch colour: the one
+                    multi-colour moment on the dashboard. */}
+                <div className="h-2 rounded-full bg-muted">
                   <div
-                    className="h-full rounded bg-primary"
-                    style={{ width: `${(s.totalValue / maxValue) * 100}%` }}
+                    className="h-full rounded-full"
+                    style={{ width: `${(s.totalValue / maxValue) * 100}%`, backgroundColor: s.color }}
                   />
                 </div>
-                <span className="text-right font-medium text-foreground tabular-nums">
+                <span className="text-right font-mono text-foreground tabular-nums">
                   {formatCurrency(s.totalValue, currency)}
                 </span>
               </li>

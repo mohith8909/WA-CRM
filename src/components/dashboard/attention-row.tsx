@@ -14,11 +14,12 @@ import { useFormatDuration } from './use-format-duration'
 
 type Tone = 'critical' | 'warning' | 'serious' | 'calm'
 
-const TONE_CLASS: Record<Tone, string> = {
-  critical: 'bg-status-critical/12 text-status-critical',
-  warning: 'bg-status-warning/14 text-status-warning',
-  serious: 'bg-status-serious/12 text-status-serious',
-  calm: 'bg-muted text-muted-foreground',
+// Icons stay neutral; urgency is a small status dot beside the number.
+const TONE_DOT: Record<Tone, string | null> = {
+  critical: 'bg-status-critical',
+  warning: 'bg-status-warning',
+  serious: 'bg-status-serious',
+  calm: null,
 }
 
 const TILE_CLASS =
@@ -39,17 +40,20 @@ function TileBody({
 }) {
   return (
     <>
-      <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg', TONE_CLASS[tone])}>
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
         <Icon className="size-4" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
-          <span className="text-xl leading-none font-semibold text-foreground tabular-nums">{value}</span>
+          {TONE_DOT[tone] ? (
+            <span className={cn('size-1.5 shrink-0 -translate-y-0.5 rounded-full', TONE_DOT[tone])} aria-hidden />
+          ) : null}
+          <span className="text-xl leading-none font-medium text-foreground tabular-nums">{value}</span>
           <span className="truncate text-sm text-foreground/90">{label}</span>
         </span>
         <span className="mt-1 block truncate text-xs text-muted-foreground">{meta}</span>
       </span>
-      <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5" />
     </>
   )
 }

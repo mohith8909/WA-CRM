@@ -10,10 +10,11 @@ import type { Change } from '@/lib/dashboard/overview'
 import { cn } from '@/lib/utils'
 import { Skeleton } from './skeleton'
 
+// Quiet deltas: the colour carries the meaning, no pill behind it.
 const TONE_CLASS = {
-  good: 'bg-status-good/12 text-status-good',
-  bad: 'bg-status-critical/12 text-status-critical',
-  neutral: 'bg-muted text-muted-foreground',
+  good: 'text-status-good',
+  bad: 'text-status-critical',
+  neutral: 'text-muted-foreground',
 } as const
 
 export function DeltaBadge({ change }: { change: Change }) {
@@ -30,7 +31,7 @@ export function DeltaBadge({ change }: { change: Change }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums',
+        'inline-flex items-center gap-0.5 text-xs font-medium tabular-nums',
         TONE_CLASS[change.tone],
       )}
     >
@@ -72,11 +73,11 @@ export function KpiTile({
           <TooltipContent>{info}</TooltipContent>
         </Tooltip>
       </div>
-      <p className="text-2xl leading-none font-semibold tracking-tight text-foreground tabular-nums">
+      <p className="text-[28px] leading-none font-medium text-foreground tabular-nums">
         {value}
         {unit ? <span className="ml-1 text-sm font-medium text-muted-foreground">{unit}</span> : null}
       </p>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center gap-1.5">
         <DeltaBadge change={change} />
         <span className="truncate text-xs text-muted-foreground">{comparisonLabel}</span>
       </div>
@@ -91,7 +92,6 @@ export function KpiTileSkeleton() {
       <Skeleton className="h-3 w-24" />
       <Skeleton className="h-7 w-16" />
       <Skeleton className="h-4 w-28" />
-      <Skeleton className="h-9 w-full" />
     </Card>
   )
 }

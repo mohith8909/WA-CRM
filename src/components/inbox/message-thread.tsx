@@ -157,7 +157,7 @@ function groupMessagesByDate(messages: Message[]) {
 }
 
 const STATUS_OPTIONS: { label: string; value: ConversationStatus; color: string }[] = [
-  { label: "Open", value: "open", color: "text-primary" },
+  { label: "Open", value: "open", color: "text-foreground" },
   { label: "Pending", value: "pending", color: "text-amber-400" },
   { label: "Closed", value: "closed", color: "text-muted-foreground" },
 ];
@@ -172,7 +172,7 @@ const STATUS_OPTIONS: { label: string; value: ConversationStatus; color: string 
  * if we ever switch the asset, both spots update together.
  */
 const DOODLE_BG_CLASSES =
-  "bg-background bg-[url('/inbox-doodle.svg')] bg-repeat";
+  "bg-background";
 
 export function MessageThread({
   conversation,
@@ -1045,7 +1045,7 @@ export function MessageThread({
             variant="outline"
             className={cn(
               "ml-1 hidden gap-1 border-border text-[10px] sm:inline-flex sm:ml-2",
-              sessionInfo.expired ? "text-red-400" : "text-primary"
+              sessionInfo.expired ? "text-status-critical" : "text-muted-foreground"
             )}
           >
             <Clock className="h-3 w-3" />
@@ -1070,7 +1070,7 @@ export function MessageThread({
               aria-pressed={contactPanelOpen}
               className={cn(
                 "hidden h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-muted hover:text-foreground lg:inline-flex",
-                contactPanelOpen ? "text-primary" : "text-muted-foreground",
+                contactPanelOpen ? "text-foreground" : "text-muted-foreground",
               )}
             >
               {contactPanelOpen ? (
@@ -1147,7 +1147,7 @@ export function MessageThread({
             <DropdownMenuTrigger
               className={cn(
                 "inline-flex items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
-                assignedAgentId ? "text-primary" : "text-muted-foreground"
+                assignedAgentId ? "text-foreground" : "text-muted-foreground"
               )}
             >
               <UserPlus className="h-3 w-3" />

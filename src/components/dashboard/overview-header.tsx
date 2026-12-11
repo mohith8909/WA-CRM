@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { Briefcase, ChevronDown, Plus, Radio, UserPlus, Zap } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 
 import { buttonVariants } from '@/components/ui/button'
 import {
@@ -30,17 +30,10 @@ const NEW_ITEMS = [
   { key: 'newAutomation', href: '/automations/new', icon: Zap },
 ] as const
 
-function partOfDay(date: Date): 'morning' | 'afternoon' | 'evening' {
-  const h = date.getHours()
-  if (h < 12) return 'morning'
-  if (h < 18) return 'afternoon'
-  return 'evening'
-}
 
 export function OverviewHeader({
   data,
   now,
-  name,
   range,
   onRangeChange,
 }: {
@@ -53,7 +46,7 @@ export function OverviewHeader({
   const t = useTranslations('Dashboard.overview.header')
   const router = useRouter()
   const formatDuration = useFormatDuration()
-  const firstName = name?.trim().split(/\s+/)[0] || null
+  const format = useFormatter()
 
   let context: string | null = null
   if (data) {
@@ -72,10 +65,9 @@ export function OverviewHeader({
       <div className="min-w-0">
         {data ? (
           <>
-            <h2 className="text-xl font-semibold tracking-tight text-foreground">
-              {firstName
-                ? t(`greeting.${partOfDay(new Date(now))}`, { name: firstName })
-                : t(`greetingNoName.${partOfDay(new Date(now))}`)}
+            {/* The title names the day, not a greeting (unslop copy pass). */}
+            <h2 className="text-xl font-medium text-foreground">
+              {format.dateTime(new Date(now), { weekday: 'long', day: 'numeric', month: 'long' })}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">{context}</p>
           </>

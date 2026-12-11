@@ -18,7 +18,7 @@ import {
   Square,
   X,
   Loader2,
-  Sparkles,
+  PenLine,
   Plus,
   MessageSquareDashed,
   Zap,
@@ -743,7 +743,7 @@ export function MessageComposer({
             {drafting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <Sparkles className="h-4 w-4" />
+              <PenLine className="h-4 w-4" strokeWidth={1.75} />
             )}
           </GatedButton>
           </div>

@@ -24,7 +24,7 @@
     "startFailed": "El inicio de sesión con Microsoft aún no está configurado. Consulta a tu administrador."
   },
   "Sidebar": {
-    "title": "Plantilla de CRM para WhatsApp",
+    "title": "wacrm",
     "primaryNav": "Principal",
     "dashboard": "Panel",
     "inbox": "Bandeja de entrada",
@@ -404,7 +404,7 @@
       "noCustomerMessages": "Sin mensajes del cliente"
     },
     "composer": {
-      "draftHint": "Toca ✨ para redactar una respuesta con IA; puedes editarla antes de enviarla",
+      "draftHint": "Redacta una respuesta con IA y edítala antes de enviarla",
       "sessionExpiredHint": "La sesión de 24 horas expiró. Usa una plantilla para retomar el contacto.",
       "templates": "Plantillas",
       "readOnlyPlaceholder": "Solo lectura: los observadores pueden navegar, pero no responder",
@@ -1780,7 +1780,10 @@
         "cyan": "Cian",
         "blue": "Azul",
         "violet": "Violeta",
-        "pink": "Rosa"
+        "pink": "Rosa",
+        "purple": "Morado",
+        "green": "Verde",
+        "grey": "Gris"
       }
     },
     "templates": {
@@ -2144,12 +2147,12 @@
       "permissionDeniedToast": "Tu navegador bloqueó las notificaciones",
       "labels": {
         "fallbackTitle": "Nuevo mensaje",
-        "image": "📷 Foto",
-        "audio": "🎤 Mensaje de voz",
-        "video": "🎬 Video",
-        "document": "📄 Documento",
-        "location": "📍 Ubicación",
-        "template": "📋 Plantilla"
+        "image": "Foto",
+        "audio": "Mensaje de voz",
+        "video": "Video",
+        "document": "Documento",
+        "location": "Ubicación",
+        "template": "Plantilla"
       }
     },
     "apiKeys": {
@@ -2510,7 +2513,7 @@
     "daysAgo": "{count, plural, =1 {hace # día} other {hace # días}}"
   },
   "Handoff": {
-    "summary": "🤖 El agente de IA transfirió la conversación {count, plural, =0 {sin responder} =1 {después de # respuesta} other {después de # respuestas}}.",
+    "summary": "El agente de IA transfirió la conversación {count, plural, =0 {sin responder} =1 {después de # respuesta} other {después de # respuestas}}.",
     "lastMessage": " Último mensaje del cliente: “{message}”"
   },
   "Metadata": {

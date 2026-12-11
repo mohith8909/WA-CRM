@@ -24,7 +24,7 @@
     "startFailed": "Microsoft 로그인이 아직 설정되지 않았습니다. 관리자에게 문의하세요."
   },
   "Sidebar": {
-    "title": "WhatsApp용 CRM 템플릿",
+    "title": "wacrm",
     "primaryNav": "기본 메뉴",
     "dashboard": "대시보드",
     "inbox": "인박스",
@@ -404,7 +404,7 @@
       "noCustomerMessages": "고객 메시지 없음"
     },
     "composer": {
-      "draftHint": "✨를 눌러 AI로 답장 초안을 작성하세요 — 보내기 전에 수정할 수 있습니다",
+      "draftHint": "AI로 답장 초안을 만들고 보내기 전에 수정하세요",
       "sessionExpiredHint": "24시간 세션이 만료되었습니다. 다시 연결하려면 템플릿을 사용하세요.",
       "templates": "템플릿",
       "readOnlyPlaceholder": "읽기 전용 — 뷰어는 열람만 가능하고 답장할 수 없습니다",
@@ -1780,7 +1780,10 @@
         "cyan": "청록",
         "blue": "파랑",
         "violet": "보라",
-        "pink": "분홍"
+        "pink": "분홍",
+        "purple": "보라",
+        "green": "초록",
+        "grey": "회색"
       }
     },
     "templates": {
@@ -2144,12 +2147,12 @@
       "permissionDeniedToast": "브라우저가 알림을 차단했습니다",
       "labels": {
         "fallbackTitle": "새 메시지",
-        "image": "📷 사진",
-        "audio": "🎤 음성 메시지",
-        "video": "🎬 동영상",
-        "document": "📄 문서",
-        "location": "📍 위치",
-        "template": "📋 템플릿"
+        "image": "사진",
+        "audio": "음성 메시지",
+        "video": "동영상",
+        "document": "문서",
+        "location": "위치",
+        "template": "템플릿"
       }
     },
     "apiKeys": {
@@ -2510,7 +2513,7 @@
     "daysAgo": "{count}일 전"
   },
   "Handoff": {
-    "summary": "🤖 AI 에이전트가 {count, plural, =0 {답변하지 않고} other {#회 답변 후}} 대화를 상담원에게 전달했습니다.",
+    "summary": "AI 에이전트가 {count, plural, =0 {답변하지 않고} other {#회 답변 후}} 대화를 상담원에게 전달했습니다.",
     "lastMessage": " 고객의 마지막 메시지: “{message}”"
   },
   "Metadata": {

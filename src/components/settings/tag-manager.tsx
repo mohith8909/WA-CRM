@@ -28,14 +28,11 @@ import { useTranslations } from 'next-intl';
 import type { Tag } from '@/types';
 
 const PRESET_COLORS = [
-  { name: 'red', value: '#ef4444' },
-  { name: 'orange', value: '#f97316' },
-  { name: 'amber', value: '#f59e0b' },
-  { name: 'emerald', value: '#10b981' },
-  { name: 'cyan', value: '#06b6d4' },
-  { name: 'blue', value: '#3b82f6' },
-  { name: 'violet', value: '#8b5cf6' },
-  { name: 'pink', value: '#ec4899' },
+  { name: 'blue', value: '#5b8def' },
+  { name: 'orange', value: '#e08a3c' },
+  { name: 'purple', value: '#9a84e0' },
+  { name: 'green', value: '#4cc38a' },
+  { name: 'grey', value: '#8a8f98' },
 ];
 
 /**
@@ -55,7 +52,7 @@ export function TagManager() {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [newTagName, setNewTagName] = useState('');
-  const [selectedColor, setSelectedColor] = useState(PRESET_COLORS[3].value);
+  const [selectedColor, setSelectedColor] = useState(PRESET_COLORS[0].value);
 
   useEffect(() => {
     if (authLoading) return;
@@ -105,7 +102,7 @@ export function TagManager() {
 
       toast.success(t('tagCreated'));
       setNewTagName('');
-      setSelectedColor(PRESET_COLORS[3].value);
+      setSelectedColor(PRESET_COLORS[0].value);
       await fetchTags(accountId);
     } catch (err) {
       console.error('Create error:', err);
@@ -218,7 +215,7 @@ export function TagManager() {
                     aria-label={t('useColor', { color: t(`colors.${color.name}` as Parameters<typeof t>[0]) })}
                     aria-pressed={selectedColor === color.value}
                     className={cn(
-                      'size-6 rounded-md transition-transform hover:scale-110',
+                      'size-6 rounded-md transition-transform',
                       selectedColor === color.value &&
                         'outline outline-2 outline-offset-2 outline-primary',
                     )}
