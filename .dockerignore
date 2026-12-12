@@ -15,3 +15,8 @@ docker-compose*.yml
 .vscode
 .idea
 coverage
+
+# server deploy (deploy/setup-server.sh)
+.deploy.env
+backups
+deploy

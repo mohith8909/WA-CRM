@@ -44,3 +44,7 @@ next-env.d.ts
 
 # supabase
 supabase/.temp/
+
+# server deploy secrets and backups (deploy/setup-server.sh)
+.deploy.env
+/backups/
