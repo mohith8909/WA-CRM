@@ -194,7 +194,8 @@ Key pages:
   App or several; how `META_APP_SECRET` takes a comma-separated list
 - [Go live for free](./docs/go-live.md) — Supabase Free + an Oracle
   Always Free server, set up with one script
-- [Departments](./docs/departments.md) — decide which departments can
+- [Departments](./docs/departments.md)
+- [Campaigns, My work and Operations](./docs/campaigns.md) — tasks, ad results, creatives, team health and the Lead Radar sync — decide which departments can
   see which departments' client chats (enforced in the database)
 - [Microsoft 365 login](./docs/microsoft-365-login.md) — staff sign in
   with their work accounts; company-only, optional auto-join

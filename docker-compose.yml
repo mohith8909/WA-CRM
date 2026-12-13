@@ -13,6 +13,7 @@ services:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
         NEXT_PUBLIC_APP_LOCALE: ${NEXT_PUBLIC_APP_LOCALE:-en}
         NEXT_PUBLIC_AUTH_PROVIDERS: ${NEXT_PUBLIC_AUTH_PROVIDERS:-password}
+        NEXT_PUBLIC_STAFF_SITE_URL: ${NEXT_PUBLIC_STAFF_SITE_URL:-}
     # Runtime (server-only) secrets come from .env.local; they are
     # never baked into the image.
     env_file:

@@ -10,6 +10,12 @@ import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import {
   Bell,
   Bot,
+  ClipboardCheck,
+  ExternalLink,
+  Megaphone,
+  Radar,
+  Send,
+  SquareKanban,
   Crown,
   GitBranch,
   LayoutDashboard,
@@ -88,6 +94,9 @@ interface NavItem {
 const navItems: NavItem[] = [
   { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
   { href: "/inbox", labelKey: "inbox", icon: MessageSquare },
+  { href: "/campaigns", labelKey: "campaigns", icon: Megaphone },
+  { href: "/my-work", labelKey: "myWork", icon: ClipboardCheck },
+  { href: "/operations", labelKey: "operations", icon: SquareKanban },
   { href: "/notifications", labelKey: "notifications", icon: Bell },
   { href: "/contacts", labelKey: "contacts", icon: Users },
   { href: "/pipelines", labelKey: "pipelines", icon: GitBranch },
@@ -96,6 +105,18 @@ const navItems: NavItem[] = [
   { href: "/flows", labelKey: "flows", icon: Workflow, beta: true },
   { href: "/agents", labelKey: "aiAgents", icon: Bot },
 ];
+
+// Business development tools live on the agency website's staff area
+// (same Microsoft sign-in). Shown to members of a department whose name
+// reads as business development or sales, and to the owner and admins.
+const STAFF_SITE_URL = (
+  process.env.NEXT_PUBLIC_STAFF_SITE_URL || "https://brandtomandbrandter.com"
+).replace(/\/+$/, "");
+const bdLinks = [
+  { href: `${STAFF_SITE_URL}/staff/radar`, labelKey: "leadRadar", icon: Radar },
+  { href: `${STAFF_SITE_URL}/staff/beebird`, labelKey: "beebird", icon: Send },
+];
+const BD_DEPARTMENT = /business|\bbd\b|sales/i;
 
 const bottomNavItems = [
   { href: "/settings", labelKey: "settings", icon: Settings },
@@ -108,6 +129,7 @@ interface SidebarProps {
 }
 
 import { useTranslations } from "next-intl";
+import { useTeam } from "@/lib/campaigns/data";
 
 export function Sidebar({ open = false, onClose }: SidebarProps) {
   const t = useTranslations("Sidebar");
@@ -115,6 +137,11 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
   const { profile, profileLoading, account, accountRole, signOut } = useAuth();
   const totalUnread = useTotalUnread();
   const unreadNotifications = useUnreadNotifications();
+  const { departments, myDepartmentIds } = useTeam();
+  const showBd =
+    accountRole === "owner" ||
+    accountRole === "admin" ||
+    departments.some((d) => myDepartmentIds.includes(d.id) && BD_DEPARTMENT.test(d.name));
   // Only surface the account-name strip when it actually carries
   // information. A solo user's personal account is named after them
   // (the 017 signup trigger seeds it from `full_name`), so showing it
@@ -267,6 +294,29 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
               );
             })}
           </ul>
+
+          {showBd ? (
+            <>
+              <p className="mb-1 mt-5 px-3 text-xs text-muted-foreground">{t("bdGroup")}</p>
+              <ul className="flex flex-col gap-1">
+                {bdLinks.map((item) => (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={t("opensNewTab")}
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition-colors duration-150 hover:bg-muted/60 hover:text-foreground lg:py-2"
+                    >
+                      <item.icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                      <span className="flex-1">{t(item.labelKey)}</span>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" strokeWidth={1.75} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
 
           <div className="my-4 border-t border-border" />
 
