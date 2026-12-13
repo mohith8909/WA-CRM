@@ -244,6 +244,35 @@ export default function PipelinesPage() {
     [stages],
   );
 
+  // Deep link: /pipelines?deal=<id> switches to that deal's pipeline and
+  // opens it (used by the chat side panel and campaign pages).
+  const [linkedDealId, setLinkedDealId] = useState<string | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("deal");
+    if (!id) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLinkedDealId(id);
+    void supabase
+      .from("deals")
+      .select("pipeline_id")
+      .eq("id", id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data?.pipeline_id) setSelectedPipelineId(data.pipeline_id as string);
+      });
+  }, [supabase]);
+  useEffect(() => {
+    if (!linkedDealId) return;
+    const d = deals.find((x) => x.id === linkedDealId);
+    if (!d) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEditingDeal(d);
+    setDefaultStageId(d.stage_id);
+    setDealFormOpen(true);
+    setLinkedDealId(null);
+    window.history.replaceState(null, "", "/pipelines");
+  }, [linkedDealId, deals]);
+
   const handleEditDeal = useCallback((deal: Deal) => {
     setEditingDeal(deal);
     setDefaultStageId(deal.stage_id);

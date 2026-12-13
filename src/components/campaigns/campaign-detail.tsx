@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { ArrowLeft, MessageSquare, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeft, Handshake, MessageSquare, Pencil, Trash2 } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useCan } from '@/hooks/use-can';
 import {
@@ -47,6 +47,7 @@ type Tab = (typeof TABS)[number];
 
 export function CampaignDetail({ id }: { id: string }) {
   const t = useTranslations('Campaigns');
+  const tLinks = useTranslations('Links');
   const router = useRouter();
   const { accountId, isOwner, isAdmin } = useAuth();
   const canEdit = useCan('send-messages');
@@ -187,6 +188,12 @@ export function CampaignDetail({ id }: { id: string }) {
               }))}
               onChange={(v) => void setStatus(v as CampaignStatus)}
             />
+            {c.deal_id ? (
+              <Button variant="outline" size="sm" onClick={() => router.push(`/pipelines?deal=${c.deal_id}`)}>
+                <Handshake className="size-4" />
+                {tLinks('openDeal')}
+              </Button>
+            ) : null}
             {conversationId ? (
               <Button
                 variant="outline"

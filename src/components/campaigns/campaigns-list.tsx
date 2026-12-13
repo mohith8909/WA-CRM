@@ -1,11 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Plus, Search } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
+import { createClient } from '@/lib/supabase/client';
 import { useCan } from '@/hooks/use-can';
 import { cn } from '@/lib/utils';
 import {
@@ -26,7 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { CampaignForm } from './campaign-form';
+import { CampaignForm, type CampaignPrefill } from './campaign-form';
 import {
   CAMPAIGN_STATUS_TONE,
   EmptyState,
@@ -54,7 +55,21 @@ export function CampaignsList() {
   const [filter, setFilter] = useState<Filter>('open');
   const [query, setQuery] = useState('');
   const [formOpen, setFormOpen] = useState(false);
+  const [prefill, setPrefill] = useState<CampaignPrefill | null>(null);
   const today = todayISO();
+
+  // "Start campaign" from a won deal lands here as ?fromDeal=<id>: open the
+  // new-campaign form filled from the deal (name, client, contact, value).
+  useEffect(() => {
+    const dealId = new URLSearchParams(window.location.search).get('fromDeal');
+    if (!dealId) return;
+    window.history.replaceState(null, '', '/campaigns');
+    void fromDeal(dealId).then((p) => {
+      if (!p) return;
+      setPrefill(p);
+      setFormOpen(true);
+    });
+  }, []);
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -303,7 +318,11 @@ export function CampaignsList() {
 
       <CampaignForm
         open={formOpen}
-        onOpenChange={setFormOpen}
+        onOpenChange={(o) => {
+          setFormOpen(o);
+          if (!o) setPrefill(null);
+        }}
+        prefill={prefill}
         members={team.members}
         departments={team.departments}
         onSaved={(id) => {
@@ -313,4 +332,24 @@ export function CampaignsList() {
       />
     </div>
   );
+}
+
+async function fromDeal(dealId: string): Promise<CampaignPrefill | null> {
+  const { data } = await createClient()
+    .from('deals')
+    .select('id, title, value, currency, contact_id, contact:contacts(name, company)')
+    .eq('id', dealId)
+    .maybeSingle();
+  if (!data) return null;
+  const contact = (Array.isArray(data.contact) ? data.contact[0] : data.contact) as
+    | { name: string | null; company: string | null }
+    | null;
+  return {
+    name: data.title as string,
+    client_name: contact?.company || contact?.name || undefined,
+    contact_id: (data.contact_id as string | null) ?? null,
+    deal_id: data.id as string,
+    budget: data.value === null ? null : Number(data.value),
+    currency: (data.currency as string | null) ?? undefined,
+  };
 }

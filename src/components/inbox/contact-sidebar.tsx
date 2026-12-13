@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { canSendMessages } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 import type { Contact, Deal, ContactNote, Tag } from "@/types";
 import {
   Phone,
@@ -17,6 +18,7 @@ import {
   DollarSign,
   StickyNote,
   Plus,
+  Megaphone,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -50,6 +52,11 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
   const canManageContactTags = accountRole ? canSendMessages(accountRole) : false;
   const [copied, setCopied] = useState(false);
   const [deals, setDeals] = useState<Deal[]>([]);
+  const [campaigns, setCampaigns] = useState<
+    { id: string; name: string; status: string; launch_date: string | null; deal_id: string | null }[]
+  >([]);
+  const tLinks = useTranslations("Links");
+  const tCampaignStatus = useTranslations("Campaigns.status");
   const [notes, setNotes] = useState<ContactNote[]>([]);
   const [tags, setTags] = useState<(Tag & { contact_tag_id: string })[]>([]);
   const [allTags, setAllTags] = useState<Tag[]>([]);
@@ -63,7 +70,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
     const supabase = createClient();
 
     // Fetch deals, notes, and tags in parallel
-    const [dealsRes, notesRes, tagsRes, allTagsRes] = await Promise.all([
+    const [dealsRes, notesRes, tagsRes, allTagsRes, campaignsRes] = await Promise.all([
       supabase
         .from("deals")
         .select("*, stage:pipeline_stages(*)")
@@ -79,9 +86,15 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
         .select("id, tag_id, tags(*)")
         .eq("contact_id", contact.id),
       supabase.from("tags").select("*").order("name"),
+      supabase
+        .from("campaigns")
+        .select("id, name, status, launch_date, deal_id")
+        .eq("contact_id", contact.id)
+        .order("created_at", { ascending: false }),
     ]);
 
     if (dealsRes.data) setDeals(dealsRes.data);
+    setCampaigns((campaignsRes.data ?? []) as typeof campaigns);
     if (notesRes.data) setNotes(notesRes.data);
     if (allTagsRes.data) setAllTags(allTagsRes.data as Tag[]);
     if (tagsRes.data) {
@@ -323,9 +336,11 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                 <p className="px-1 text-xs text-muted-foreground">{tSidebar("noDeals")}</p>
               ) : (
                 deals.map((deal) => (
-                  <div
+                  <Link
                     key={deal.id}
-                    className="rounded-lg bg-muted px-3 py-2"
+                    href={`/pipelines?deal=${deal.id}`}
+                    aria-label={`${tLinks("openDeal")}: ${deal.title}`}
+                    className="block rounded-lg bg-muted px-3 py-2 transition-colors hover:bg-muted/70 focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     <p className="text-sm font-medium text-foreground">
                       {deal.title}
@@ -342,7 +357,49 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                         </span>
                       )}
                     </div>
-                  </div>
+                  </Link>
+                ))
+              )}
+              {deals
+                .filter((d) => d.status === "won" && !campaigns.some((c) => c.deal_id === d.id))
+                .slice(0, 1)
+                .map((d) => (
+                  <Link
+                    key={`start-${d.id}`}
+                    href={`/campaigns?fromDeal=${d.id}`}
+                    className="touch-target inline-flex items-center gap-1 px-1 text-xs font-medium text-primary hover:underline"
+                  >
+                    <Megaphone className="h-3 w-3" aria-hidden />
+                    {tLinks("startCampaign")}: {d.title}
+                  </Link>
+                ))}
+            </div>
+          </div>
+
+          {/* Campaigns for this client */}
+          <div className="mt-4">
+            <div className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground">
+              <Megaphone className="h-3 w-3" aria-hidden />
+              {tLinks("campaigns")}
+            </div>
+            <div className="mt-2 space-y-2">
+              {campaigns.length === 0 ? (
+                <p className="px-1 text-xs text-muted-foreground">{tLinks("noCampaigns")}</p>
+              ) : (
+                campaigns.map((c) => (
+                  <Link
+                    key={c.id}
+                    href={`/campaigns/${c.id}`}
+                    className="block rounded-lg bg-muted px-3 py-2 transition-colors hover:bg-muted/70 focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    <p className="text-sm font-medium text-foreground">{c.name}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {tCampaignStatus(c.status)}
+                      {c.launch_date
+                        ? ` · ${new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" }).format(new Date(`${c.launch_date}T00:00:00`))}`
+                        : ""}
+                    </p>
+                  </Link>
                 ))
               )}
             </div>

@@ -58,7 +58,9 @@
     "opensNewTab": "Opens in a new tab",
     "groupWork": "Work",
     "groupClients": "Clients",
-    "groupMessaging": "Messaging"
+    "groupMessaging": "Messaging",
+    "myWorkDue": "{count} pendentes",
+    "groupAutomation": "Automação"
   },
   "Header": {
     "dashboard": "Painel",
@@ -288,7 +290,7 @@
         }
       },
       "campaigns": {
-        "title": "Campanhas e automações",
+        "title": "Transmissões e automações",
         "description": "Neste período",
         "link": "Disparos",
         "sentAt": "{date} · {count, plural, =1 {1 destinatário} other {# destinatários}}",
@@ -2509,7 +2511,8 @@
     "defaultListButton": "Menu"
   },
   "DashboardShell": {
-    "loading": "Carregando..."
+    "loading": "Carregando...",
+    "skipToContent": "Pular para o conteúdo"
   },
   "UiPrimitives": {
     "close": "Fechar"
@@ -3273,7 +3276,8 @@
       "nameRequired": "Give the campaign a name",
       "datesOrder": "The end date is before the start date",
       "deleteConfirm": "Delete this campaign with all its tasks, channels, results and creatives? This can't be undone.",
-      "deleteAdminOnly": "Only admins can delete campaigns"
+      "deleteAdminOnly": "Only admins can delete campaigns",
+      "contactHint": "Links the campaign to their WhatsApp chat"
     },
     "detail": {
       "back": "Campaigns",
@@ -3440,5 +3444,26 @@
       "nextWeek": "In a week",
       "clear": "Clear"
     }
+  },
+  "Links": {
+    "startCampaign": "Start campaign",
+    "openCampaign": "Open campaign",
+    "campaigns": "Campaigns",
+    "noCampaigns": "No campaigns yet",
+    "openDeal": "Open deal",
+    "openInPipeline": "Open in Pipelines"
+  },
+  "TabBar": {
+    "label": "Principal",
+    "search": "Buscar",
+    "more": "Mais",
+    "count": "{count} precisam de atenção"
+  },
+  "StartPage": {
+    "title": "Página inicial",
+    "description": "Onde você entra ao fazer login. Automático escolhe pelo seu departamento.",
+    "automatic": "Automático",
+    "saved": "Página inicial salva",
+    "failed": "Não foi possível salvar"
   }
 }

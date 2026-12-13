@@ -16,6 +16,9 @@ import { contactSearchFilter } from '@/lib/contacts/search-filter';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
+/** Window event that opens search from anywhere (the phone tab bar uses it). */
+export const OPEN_COMMAND_SEARCH = 'wacrm:open-search';
+
 interface Result {
   id: string;
   kind: 'page' | 'campaign' | 'contact';
@@ -74,8 +77,13 @@ export function CommandSearch() {
         setOpen((o) => !o);
       }
     };
+    const onOpen = () => setOpen(true);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener(OPEN_COMMAND_SEARCH, onOpen);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener(OPEN_COMMAND_SEARCH, onOpen);
+    };
   }, []);
 
   const pages = useMemo<Result[]>(() => {

@@ -35,9 +35,11 @@ import {
   MessageSquare,
   DollarSign,
   Loader2,
+  Megaphone,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 
 interface DealFormProps {
   open: boolean;
@@ -58,6 +60,26 @@ export function DealForm({
   defaultStageId,
   onSaved,
 }: DealFormProps) {
+  const router = useRouter();
+  const tLink = useTranslations("Links");
+  // The campaign this deal turned into, if any (campaigns.deal_id).
+  const [linkedCampaignId, setLinkedCampaignId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open || !deal) return;
+    let cancelled = false;
+    void createClient()
+      .from("campaigns")
+      .select("id")
+      .eq("deal_id", deal.id)
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled) setLinkedCampaignId((data?.id as string) ?? null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, deal]);
   const t = useTranslations("Pipelines.form");
   const supabase = createClient();
   const { accountId, defaultCurrency } = useAuth();
@@ -254,9 +276,17 @@ export function DealForm({
       toast.error(t("toastFailedStatus"));
       return;
     }
-    toast.success(
-      status === "won" ? t("toastMarkedWon") : status === "lost" ? t("toastMarkedLost") : t("toastReopened"),
-    );
+    if (status === "won") {
+      toast.success(t("toastMarkedWon"), {
+        duration: 8000,
+        action: {
+          label: tLink("startCampaign"),
+          onClick: () => router.push(`/campaigns?fromDeal=${deal.id}`),
+        },
+      });
+    } else {
+      toast.success(status === "lost" ? t("toastMarkedLost") : t("toastReopened"));
+    }
     onOpenChange(false);
     onSaved();
   }
@@ -455,6 +485,21 @@ export function DealForm({
                     )}
                   </Button>
                 </div>
+                {deal.status === "won" || linkedCampaignId ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full"
+                    onClick={() =>
+                      router.push(
+                        linkedCampaignId ? `/campaigns/${linkedCampaignId}` : `/campaigns?fromDeal=${deal.id}`,
+                      )
+                    }
+                  >
+                    <Megaphone className="mr-1 h-4 w-4" />
+                    {linkedCampaignId ? tLink("openCampaign") : tLink("startCampaign")}
+                  </Button>
+                ) : null}
                 {deal.status && deal.status !== "open" && (
                   <Button
                     type="button"

@@ -109,8 +109,11 @@ const navGroups: { labelKey: string; items: NavItem[] }[] = [
   },
   {
     labelKey: "groupMessaging",
+    items: [{ href: "/broadcasts", labelKey: "broadcasts", icon: Radio }],
+  },
+  {
+    labelKey: "groupAutomation",
     items: [
-      { href: "/broadcasts", labelKey: "broadcasts", icon: Radio },
       { href: "/automations", labelKey: "automations", icon: Zap },
       { href: "/flows", labelKey: "flows", icon: Workflow, beta: true },
       { href: "/agents", labelKey: "aiAgents", icon: Bot },
@@ -142,12 +145,14 @@ interface SidebarProps {
 
 import { useTranslations } from "next-intl";
 import { useTeam } from "@/lib/campaigns/data";
+import { useMyWorkDue } from "@/hooks/use-my-work-due";
 
 export function Sidebar({ open = false, onClose }: SidebarProps) {
   const t = useTranslations("Sidebar");
   const pathname = usePathname();
   const { profile, profileLoading, account, accountRole, signOut } = useAuth();
   const totalUnread = useTotalUnread();
+  const myWorkDue = useMyWorkDue();
   const { departments, myDepartmentIds } = useTeam();
   const showBd =
     accountRole === "owner" ||
@@ -255,16 +260,13 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
               const showUnreadDot =
                 item.href === "/inbox" && totalUnread > 0 && !isActive;
 
-              // Unlike the inbox dot, the notifications count stays visible
-              // even while the page is active — it reflects unread state
-              // (cleared by marking notifications read), not "currently
-              // viewing this section".
-
+              const dueCount = item.href === "/my-work" ? myWorkDue : 0;
 
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    aria-current={isActive ? "page" : undefined}
                     className={cn(
                       // Taller on mobile so fingers can hit the row reliably (≥44px).
                       "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition-colors duration-150 lg:py-2",
@@ -284,6 +286,14 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                         className="text-[11px] text-muted-foreground"
                       >
                         {t("beta")}
+                      </span>
+                    )}
+                    {dueCount > 0 && (
+                      <span
+                        aria-label={t("myWorkDue", { count: dueCount })}
+                        className="min-w-5 rounded-full bg-primary/15 px-1.5 text-center font-mono text-[11px] text-primary tabular-nums"
+                      >
+                        {dueCount > 99 ? "99+" : dueCount}
                       </span>
                     )}
                     {showUnreadDot && (
@@ -330,10 +340,12 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
           <ul className="flex flex-col gap-1">
             {bottomNavItems.map((item) => {
               const isActive = pathname.startsWith(item.href);
+              const current = isActive ? ("page" as const) : undefined;
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    aria-current={current}
                     className={cn(
                       "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition-colors duration-150 lg:py-2",
                       isActive

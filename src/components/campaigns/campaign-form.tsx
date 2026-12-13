@@ -54,6 +54,7 @@ interface Props {
 interface FormValues {
   name: string;
   client: string;
+  contact: string;
   department: string;
   owner: string;
   status: CampaignStatus;
@@ -77,6 +78,25 @@ export function CampaignForm({
   const t = useTranslations('Campaigns');
   const supabase = useMemo(() => createClient(), []);
   const { accountId, user, defaultCurrency } = useAuth();
+  // Client contacts for the picker: links the campaign to the client's
+  // WhatsApp chat and shows it in that chat's side panel.
+  const [contacts, setContacts] = useState<{ id: string; name: string; company: string | null; phone: string }[]>([]);
+  useEffect(() => {
+    if (!open || !accountId) return;
+    let cancelled = false;
+    void supabase
+      .from('contacts')
+      .select('id, name, company, phone')
+      .eq('account_id', accountId)
+      .order('name')
+      .limit(1000)
+      .then(({ data }) => {
+        if (!cancelled) setContacts((data ?? []) as typeof contacts);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, accountId, supabase]);
 
   const [v, setV] = useState<FormValues | null>(null);
   const [initial, setInitial] = useState<string>('');
@@ -91,6 +111,7 @@ export function CampaignForm({
     const start: FormValues = {
       name: c?.name ?? prefill?.name ?? '',
       client: c?.client_name ?? prefill?.client_name ?? '',
+      contact: c?.contact_id ?? prefill?.contact_id ?? '',
       department: c?.department_id ?? '',
       owner: c?.owner_id ?? user?.id ?? '',
       status: c?.status ?? 'planning',
@@ -121,6 +142,7 @@ export function CampaignForm({
     const row = {
       name: v.name.trim(),
       client_name: blankToNull(v.client),
+      contact_id: v.contact || null,
       department_id: v.department || null,
       owner_id: v.owner || null,
       status: v.status,
@@ -143,7 +165,6 @@ export function CampaignForm({
           .insert({
             ...row,
             account_id: accountId,
-            contact_id: prefill?.contact_id ?? null,
             deal_id: prefill?.deal_id ?? null,
           })
           .select('id')
@@ -185,6 +206,22 @@ export function CampaignForm({
                   placeholder={t('form.namePlaceholder')}
                   maxLength={120}
                   autoFocus
+                />
+              </Field>
+              <Field label={t('form.contact')} hint={t('form.contactHint')}>
+                <ChoiceSelect
+                  ariaLabel={t('form.contact')}
+                  value={v.contact}
+                  onChange={(x) => {
+                    set('contact', x);
+                    const picked = contacts.find((c) => c.id === x);
+                    if (picked && !v.client.trim()) set('client', picked.company || picked.name);
+                  }}
+                  choices={contacts.map((c) => ({
+                    value: c.id,
+                    label: [c.name || c.phone, c.company].filter(Boolean).join(' · '),
+                  }))}
+                  emptyLabel={t('common.none')}
                 />
               </Field>
               <Field label={t('form.client')}>

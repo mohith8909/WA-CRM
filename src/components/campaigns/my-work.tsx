@@ -106,7 +106,7 @@ export function MyWork() {
                         <Check className="size-3.5 opacity-0 transition-opacity hover:opacity-60" />
                       </button>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm">{x.title}</p>
+                        <p className="text-sm sm:truncate">{x.title}</p>
                         <Link
                           href={`/campaigns/${c.id}#tasks`}
                           className="text-muted-foreground text-xs hover:underline"
@@ -115,12 +115,12 @@ export function MyWork() {
                           {c.client_name ? ` · ${c.client_name}` : ''}
                         </Link>
                       </div>
-                      <StatusDot tone={TASK_STATUS_TONE[x.status]}>
+                      <span className="hidden sm:inline-flex"><StatusDot tone={TASK_STATUS_TONE[x.status]}>
                         {t(`taskStatus.${x.status}`)}
-                      </StatusDot>
+                      </StatusDot></span>
                       <span
                         className={cn(
-                          'w-20 text-right text-sm tabular-nums',
+                          'w-16 shrink-0 text-right text-sm tabular-nums sm:w-20',
                           late ? 'text-destructive' : 'text-muted-foreground'
                         )}
                       >
@@ -157,12 +157,12 @@ export function MyWork() {
                           {x.sizes.length ? ` · ${x.sizes.join(', ')}` : ''}
                         </p>
                       </div>
-                      <StatusDot tone={CREATIVE_STATUS_TONE[x.status]}>
+                      <span className="hidden sm:inline-flex"><StatusDot tone={CREATIVE_STATUS_TONE[x.status]}>
                         {t(`creativeStatus.${x.status}`)}
-                      </StatusDot>
+                      </StatusDot></span>
                       <span
                         className={cn(
-                          'w-20 text-right text-sm tabular-nums',
+                          'w-16 shrink-0 text-right text-sm tabular-nums sm:w-20',
                           late ? 'text-destructive' : 'text-muted-foreground'
                         )}
                       >
@@ -197,9 +197,9 @@ export function MyWork() {
                         {c.name}
                       </p>
                     </div>
-                    <StatusDot tone={CHANNEL_STATUS_TONE[x.status]}>
+                    <span className="hidden sm:inline-flex"><StatusDot tone={CHANNEL_STATUS_TONE[x.status]}>
                       {t(`channelStatus.${x.status}`)}
-                    </StatusDot>
+                    </StatusDot></span>
                     <Link
                       href={`/campaigns/${c.id}#ads`}
                       className={cn(

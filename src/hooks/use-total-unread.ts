@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { fetchAllPages } from "@/lib/supabase/paged-query";
 import { applyUnreadChange, type UnreadChange } from "@/lib/inbox/unread-set";
@@ -14,6 +14,7 @@ import { applyUnreadChange, type UnreadChange } from "@/lib/inbox/unread-set";
  * "inbox-realtime") so both can coexist without sharing state.
  */
 export function useTotalUnread(): number {
+  const instanceId = useId();
   const [total, setTotal] = useState(0);
 
   const unreadIdsRef = useRef<Set<string>>(new Set());
@@ -45,7 +46,9 @@ export function useTotalUnread(): number {
     })();
 
     const channel = supabase
-      .channel("total-unread-realtime")
+      // One channel per hook instance: the sidebar and the phone tab bar
+      // both use this, and Supabase reuses channels that share a name.
+      .channel(`total-unread-realtime:${instanceId}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "conversations" },
@@ -61,7 +64,7 @@ export function useTotalUnread(): number {
       cancelled = true;
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [instanceId]);
 
   return total;
 }

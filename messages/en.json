@@ -58,7 +58,9 @@
     "opensNewTab": "Opens in a new tab",
     "groupWork": "Work",
     "groupClients": "Clients",
-    "groupMessaging": "Messaging"
+    "groupMessaging": "Messaging",
+    "myWorkDue": "{count} due",
+    "groupAutomation": "Automation"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -288,7 +290,7 @@
         }
       },
       "campaigns": {
-        "title": "Campaigns and automations",
+        "title": "Broadcasts and automations",
         "description": "In this period",
         "link": "Broadcasts",
         "sentAt": "{date} · {count, plural, =1 {1 recipient} other {# recipients}}",
@@ -2509,7 +2511,8 @@
     "defaultListButton": "Menu"
   },
   "DashboardShell": {
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "skipToContent": "Skip to content"
   },
   "UiPrimitives": {
     "close": "Close"
@@ -3273,7 +3276,8 @@
       "nameRequired": "Give the campaign a name",
       "datesOrder": "The end date is before the start date",
       "deleteConfirm": "Delete this campaign with all its tasks, channels, results and creatives? This can't be undone.",
-      "deleteAdminOnly": "Only admins can delete campaigns"
+      "deleteAdminOnly": "Only admins can delete campaigns",
+      "contactHint": "Links the campaign to their WhatsApp chat"
     },
     "detail": {
       "back": "Campaigns",
@@ -3440,5 +3444,26 @@
       "nextWeek": "In a week",
       "clear": "Clear"
     }
+  },
+  "Links": {
+    "startCampaign": "Start campaign",
+    "openCampaign": "Open campaign",
+    "campaigns": "Campaigns",
+    "noCampaigns": "No campaigns yet",
+    "openDeal": "Open deal",
+    "openInPipeline": "Open in Pipelines"
+  },
+  "TabBar": {
+    "label": "Main",
+    "search": "Search",
+    "more": "More",
+    "count": "{count} need attention"
+  },
+  "StartPage": {
+    "title": "Start page",
+    "description": "Where you land after signing in. Automatic picks from your department: Design and Digital go to My work, Operations to Operations, Business development to Pipelines.",
+    "automatic": "Automatic",
+    "saved": "Start page saved",
+    "failed": "Couldn't save your start page"
   }
 }

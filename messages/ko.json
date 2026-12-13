@@ -58,7 +58,9 @@
     "opensNewTab": "Opens in a new tab",
     "groupWork": "Work",
     "groupClients": "Clients",
-    "groupMessaging": "Messaging"
+    "groupMessaging": "Messaging",
+    "myWorkDue": "{count}개 마감",
+    "groupAutomation": "자동화"
   },
   "Header": {
     "dashboard": "대시보드",
@@ -288,7 +290,7 @@
         }
       },
       "campaigns": {
-        "title": "캠페인 및 자동화",
+        "title": "브로드캐스트 및 자동화",
         "description": "이 기간",
         "link": "브로드캐스트",
         "sentAt": "{date} · 수신자 {count}명",
@@ -2509,7 +2511,8 @@
     "defaultListButton": "메뉴"
   },
   "DashboardShell": {
-    "loading": "불러오는 중..."
+    "loading": "불러오는 중...",
+    "skipToContent": "본문으로 건너뛰기"
   },
   "UiPrimitives": {
     "close": "닫기"
@@ -3273,7 +3276,8 @@
       "nameRequired": "Give the campaign a name",
       "datesOrder": "The end date is before the start date",
       "deleteConfirm": "Delete this campaign with all its tasks, channels, results and creatives? This can't be undone.",
-      "deleteAdminOnly": "Only admins can delete campaigns"
+      "deleteAdminOnly": "Only admins can delete campaigns",
+      "contactHint": "Links the campaign to their WhatsApp chat"
     },
     "detail": {
       "back": "Campaigns",
@@ -3440,5 +3444,26 @@
       "nextWeek": "In a week",
       "clear": "Clear"
     }
+  },
+  "Links": {
+    "startCampaign": "Start campaign",
+    "openCampaign": "Open campaign",
+    "campaigns": "Campaigns",
+    "noCampaigns": "No campaigns yet",
+    "openDeal": "Open deal",
+    "openInPipeline": "Open in Pipelines"
+  },
+  "TabBar": {
+    "label": "주요",
+    "search": "검색",
+    "more": "더보기",
+    "count": "{count}개 확인 필요"
+  },
+  "StartPage": {
+    "title": "시작 페이지",
+    "description": "로그인 후 처음 보이는 페이지입니다. 자동은 부서에 따라 정해집니다.",
+    "automatic": "자동",
+    "saved": "시작 페이지를 저장했습니다",
+    "failed": "저장하지 못했습니다"
   }
 }
