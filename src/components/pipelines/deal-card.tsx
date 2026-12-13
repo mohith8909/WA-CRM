@@ -1,5 +1,7 @@
 "use client";
 
+import type React from "react";
+
 import type { Deal, PipelineStage } from "@/types";
 import { Calendar, Check, X } from "lucide-react";
 import { formatCurrency } from "@/lib/currency";
@@ -10,6 +12,13 @@ interface DealCardProps {
   stage: PipelineStage | null;
   onEdit: (deal: Deal) => void;
   isOverlay?: boolean;
+  /** Drag wiring from the board: the card's own button is the drag
+   *  handle, so there is one focusable control per card, not a button
+   *  inside another button. Space picks it up, Enter opens it. */
+  dragHandle?: {
+    ref: (el: HTMLElement | null) => void;
+    props: React.HTMLAttributes<HTMLElement>;
+  };
 }
 
 function formatDate(dateStr: string, locale: string) {
@@ -26,7 +35,7 @@ function initials(name?: string, fallback?: string) {
   return source.charAt(0).toUpperCase();
 }
 
-export function DealCard({ deal, onEdit, isOverlay }: DealCardProps) {
+export function DealCard({ deal, onEdit, isOverlay, dragHandle }: DealCardProps) {
   const t = useTranslations("Pipelines.card");
   const locale = useLocale();
   const contactLabel = deal.contact?.name || deal.contact?.phone || t("noContact");
@@ -35,6 +44,8 @@ export function DealCard({ deal, onEdit, isOverlay }: DealCardProps) {
   return (
     <button
       type="button"
+      ref={dragHandle?.ref}
+      {...dragHandle?.props}
       onClick={(e) => {
         // `onClick` still fires after a non-drag tap because the PointerSensor
         // requires 5px movement before it counts as a drag.
@@ -47,9 +58,9 @@ export function DealCard({ deal, onEdit, isOverlay }: DealCardProps) {
       }`}
     >
       <div className="flex items-start justify-between gap-2">
-        <h4 className="flex-1 text-sm font-medium leading-snug text-foreground break-words">
+        <h3 className="flex-1 text-sm font-medium leading-snug text-foreground break-words">
           {deal.title}
-        </h4>
+        </h3>
         {deal.status === "won" && (
           <span className="inline-flex shrink-0 items-center gap-1 text-xs text-status-good">
             <Check className="h-3 w-3" />

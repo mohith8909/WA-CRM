@@ -116,7 +116,7 @@ html[data-mode="dark"] {
   --muted-foreground: #a1a1a6;
   --accent: #232325;
   --accent-foreground: #ededed;
-  --destructive: #e5484d;
+  --destructive: #ec5d5e;
   --border: rgb(237 237 237 / 0.09);
   --input: rgb(237 237 237 / 0.11);
   --chart-2: #6e6e74;
@@ -132,7 +132,7 @@ html[data-mode="dark"] {
   --status-good: #4cc38a;
   --status-warning: #e0a13f;
   --status-serious: #e0823c;
-  --status-critical: #e5484d;
+  --status-critical: #ec5d5e;
   /* Studio swatches: the only multi-colour palette in the app. Used for
    * pipeline stages, departments and chart series, each colour meaning
    * one thing. */
@@ -170,7 +170,7 @@ html[data-mode="light"] {
   --sidebar-accent: #ececee;
   --sidebar-accent-foreground: #171717;
   --sidebar-border: rgb(23 23 23 / 0.08);
-  --status-good: #16a34a;
+  --status-good: #15803d;
   --status-warning: #a16207;
   --status-serious: #c2410c;
   --status-critical: #dc2626;
@@ -355,3 +355,34 @@ html[data-mode="light"] .bubble-out {
     @apply font-sans;
   }
 }
+
+/* Touch targets: on phones and tablets every button, checkbox and small
+   control gets an invisible 8px halo, so a 28px button is a 44px tap
+   area without changing the layout. In the base layer, so any
+   positioning utility on the element still wins. Tabs keep their own
+   ::after (the line variant's underline), so they grow instead. */
+@layer base {
+  @media (pointer: coarse) {
+    [data-slot="button"],
+    [data-slot="checkbox"],
+    .touch-target {
+      position: relative;
+    }
+    [data-slot="button"]::after,
+    [data-slot="checkbox"]::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+    }
+    /* Small custom controls (20px checkboxes, info icons) get more. */
+    .touch-target::after {
+      content: "";
+      position: absolute;
+      inset: -12px;
+    }
+    [data-slot="tabs-trigger"] {
+      min-height: 36px;
+    }
+  }
+}
+

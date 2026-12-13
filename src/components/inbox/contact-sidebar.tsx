@@ -360,6 +360,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
             <div className="mt-2">
               <div className="flex gap-2">
                 <textarea
+                  aria-label={tSidebar("addNotePlaceholder")}
                   value={newNote}
                   onChange={(e) => setNewNote(e.target.value)}
                   placeholder={tSidebar("addNotePlaceholder")}
@@ -369,6 +370,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                 <Button
                   size="sm"
                   className="h-auto bg-primary px-2 hover:bg-primary/90"
+                  aria-label={tSidebar("addNote")}
                   onClick={handleAddNote}
                   disabled={!newNote.trim() || addingNote}
                 >

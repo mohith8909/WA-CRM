@@ -25,7 +25,12 @@ import type {
   ChannelResult,
   TeamMember,
 } from '@/lib/campaigns/types';
-import { UNIQUE_VIOLATION, blankToNull, numOrNull } from '@/lib/campaigns/data';
+import {
+  UNIQUE_VIOLATION,
+  blankToNull,
+  numOrNull,
+  type WorkOps,
+} from '@/lib/campaigns/data';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -40,17 +45,22 @@ import {
   CHANNEL_STATUS_TONE,
   EmptyState,
   Field,
-  NativeSelect,
-  PersonOptions,
   StatusDot,
   formatDay,
   formatMoney,
   formatNumber,
   formatPercent,
 } from './bits';
+import {
+  ChoiceSelect,
+  DateField,
+  personChoices,
+  useDiscardGuard,
+} from './controls';
 
 interface Props {
   supabase: SupabaseClient;
+  ops: WorkOps;
   accountId: string;
   campaignId: string;
   currency: string;
@@ -62,6 +72,7 @@ interface Props {
 
 export function ChannelsPanel({
   supabase,
+  ops,
   accountId,
   campaignId,
   currency,
@@ -77,38 +88,14 @@ export function ChannelsPanel({
     result?: ChannelResult;
   } | null>(null);
 
-  async function updateChannel(id: string, patch: Partial<CampaignChannel>) {
-    const { error } = await supabase
-      .from('campaign_channels')
-      .update(patch)
-      .eq('id', id);
-    if (error)
-      return toast.error(t('common.saveFailed', { message: error.message }));
-    onChange();
-  }
-  async function removeChannel(id: string) {
-    const { error } = await supabase
-      .from('campaign_channels')
-      .delete()
-      .eq('id', id);
-    if (error)
-      return toast.error(t('common.saveFailed', { message: error.message }));
-    onChange();
-  }
-  async function removeResult(id: string) {
-    const { error } = await supabase
-      .from('channel_results')
-      .delete()
-      .eq('id', id);
-    if (error)
-      return toast.error(t('common.saveFailed', { message: error.message }));
-    onChange();
-  }
-
   const nameOf = (id: string | null) =>
     members.find((m) => m.user_id === id)?.full_name ?? null;
   const today = todayISO();
   const staleSince = addDays(today, -RESULTS_STALE_DAYS);
+  const statusChoices = CHANNEL_STATUSES.map((s) => ({
+    value: s,
+    label: t(`channelStatus.${s}`),
+  }));
 
   return (
     <div className="flex flex-col gap-4">
@@ -136,14 +123,16 @@ export function ChannelsPanel({
           const stale =
             ch.status === 'live' &&
             !results.some((r) => r.period_end >= staleSince);
+          const channelName = `${t(`platform.${ch.platform}`)}${ch.label ? ` · ${ch.label}` : ''}`;
           return (
             <section
               key={ch.id}
+              aria-label={channelName}
               className="motion-fade border-border rounded-xl border"
             >
               <header className="border-border flex flex-wrap items-center justify-between gap-3 border-b p-4">
                 <div className="min-w-0">
-                  <h3 className="font-medium">
+                  <h2 className="font-medium">
                     {t(`platform.${ch.platform}`)}
                     {ch.label ? (
                       <span className="text-muted-foreground">
@@ -151,7 +140,7 @@ export function ChannelsPanel({
                         · {ch.label}
                       </span>
                     ) : null}
-                  </h3>
+                  </h2>
                   <p className="text-muted-foreground text-sm">
                     {[
                       nameOf(ch.owner_id) ?? t('common.unassigned'),
@@ -160,7 +149,9 @@ export function ChannelsPanel({
                         ? formatMoney(Number(ch.budget), currency)
                         : null,
                       ch.start_date
-                        ? `${formatDay(ch.start_date)} – ${formatDay(ch.end_date)}`
+                        ? ch.end_date
+                          ? `${formatDay(ch.start_date)} – ${formatDay(ch.end_date)}`
+                          : formatDay(ch.start_date)
                         : null,
                     ]
                       .filter(Boolean)
@@ -169,22 +160,18 @@ export function ChannelsPanel({
                 </div>
                 <div className="flex items-center gap-2">
                   {canEdit ? (
-                    <NativeSelect
-                      aria-label={t('channels.status')}
-                      className="h-8 w-28"
+                    <ChoiceSelect
+                      ariaLabel={`${t('channels.status')}: ${channelName}`}
+                      size="sm"
+                      className="w-28"
                       value={ch.status}
-                      onChange={(e) =>
-                        updateChannel(ch.id, {
-                          status: e.target.value as ChannelStatus,
+                      choices={statusChoices}
+                      onChange={(v) =>
+                        void ops.update('campaign_channels', ch.id, {
+                          status: v as ChannelStatus,
                         })
                       }
-                    >
-                      {CHANNEL_STATUSES.map((s) => (
-                        <option key={s} value={s}>
-                          {t(`channelStatus.${s}`)}
-                        </option>
-                      ))}
-                    </NativeSelect>
+                    />
                   ) : (
                     <StatusDot tone={CHANNEL_STATUS_TONE[ch.status]}>
                       {t(`channelStatus.${ch.status}`)}
@@ -202,9 +189,11 @@ export function ChannelsPanel({
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={t('common.delete')}
+                      aria-label={`${t('common.delete')}: ${channelName}`}
                       className="text-muted-foreground"
-                      onClick={() => removeChannel(ch.id)}
+                      onClick={() =>
+                        void ops.remove('campaign_channels', ch.id)
+                      }
                     >
                       <Trash2 className="size-4" />
                     </Button>
@@ -254,9 +243,7 @@ export function ChannelsPanel({
                 <p
                   className={cn(
                     'mb-2 text-sm',
-                    stale
-                      ? 'text-[var(--swatch-orange)]'
-                      : 'text-muted-foreground'
+                    stale ? 'text-status-warning' : 'text-muted-foreground'
                   )}
                 >
                   {stale
@@ -270,95 +257,119 @@ export function ChannelsPanel({
                 {results.length > 0 ? (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
+                      <caption className="sr-only">
+                        {t('channels.history')}
+                      </caption>
                       <thead className="text-muted-foreground text-left text-xs">
                         <tr>
-                          <th className="py-1.5 pr-3 font-normal">
+                          <th scope="col" className="py-1.5 pr-3 font-normal">
                             {t('results.period')}
                           </th>
-                          <th className="py-1.5 pr-3 text-right font-normal">
+                          <th
+                            scope="col"
+                            className="py-1.5 pr-3 text-right font-normal"
+                          >
                             {t('results.impressions')}
                           </th>
-                          <th className="py-1.5 pr-3 text-right font-normal">
+                          <th
+                            scope="col"
+                            className="py-1.5 pr-3 text-right font-normal"
+                          >
                             {t('results.clicks')}
                           </th>
-                          <th className="py-1.5 pr-3 text-right font-normal">
+                          <th
+                            scope="col"
+                            className="py-1.5 pr-3 text-right font-normal"
+                          >
                             {t('results.leads')}
                           </th>
-                          <th className="py-1.5 pr-3 text-right font-normal">
+                          <th
+                            scope="col"
+                            className="py-1.5 pr-3 text-right font-normal"
+                          >
                             {t('results.qualityLeads')}
                           </th>
-                          <th className="py-1.5 pr-3 text-right font-normal">
+                          <th
+                            scope="col"
+                            className="py-1.5 pr-3 text-right font-normal"
+                          >
                             {t('results.spend')}
                           </th>
-                          <th className="py-1.5 pr-3 font-normal">
+                          <th scope="col" className="py-1.5 pr-3 font-normal">
                             {t('results.notes')}
                           </th>
-                          <th />
+                          <th scope="col">
+                            <span className="sr-only">{t('common.edit')}</span>
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="tabular-nums">
-                        {results.map((r) => (
-                          <tr key={r.id} className="border-border border-t">
-                            <td className="py-2 pr-3 whitespace-nowrap">
-                              {formatDay(r.period_start)} –{' '}
-                              {formatDay(r.period_end)}
-                              <div className="text-muted-foreground text-xs">
-                                {nameOf(r.entered_by)
-                                  ? t('results.enteredBy', {
-                                      name: nameOf(r.entered_by)!,
-                                    })
-                                  : null}
-                              </div>
-                            </td>
-                            <td className="py-2 pr-3 text-right font-mono">
-                              {formatNumber(r.impressions)}
-                            </td>
-                            <td className="py-2 pr-3 text-right font-mono">
-                              {formatNumber(r.clicks)}
-                            </td>
-                            <td className="py-2 pr-3 text-right font-mono">
-                              {formatNumber(r.leads)}
-                            </td>
-                            <td className="py-2 pr-3 text-right font-mono">
-                              {formatNumber(r.quality_leads)}
-                            </td>
-                            <td className="py-2 pr-3 text-right font-mono">
-                              {r.spend === null
-                                ? '–'
-                                : formatMoney(Number(r.spend), currency)}
-                            </td>
-                            <td
-                              className="text-muted-foreground max-w-64 truncate py-2 pr-3"
-                              title={r.notes ?? ''}
-                            >
-                              {r.notes ?? ''}
-                            </td>
-                            <td className="py-2 text-right whitespace-nowrap">
-                              {canEdit ? (
-                                <>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon-xs"
-                                    aria-label={t('common.edit')}
-                                    onClick={() =>
-                                      setReporting({ channel: ch, result: r })
-                                    }
-                                  >
-                                    <Pencil />
-                                  </Button>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon-xs"
-                                    aria-label={t('common.delete')}
-                                    onClick={() => removeResult(r.id)}
-                                  >
-                                    <Trash2 />
-                                  </Button>
-                                </>
-                              ) : null}
-                            </td>
-                          </tr>
-                        ))}
+                        {results.map((r) => {
+                          const period = `${formatDay(r.period_start)} – ${formatDay(r.period_end)}`;
+                          return (
+                            <tr key={r.id} className="border-border border-t">
+                              <td className="py-2 pr-3 whitespace-nowrap">
+                                {period}
+                                <div className="text-muted-foreground text-xs">
+                                  {nameOf(r.entered_by)
+                                    ? t('results.enteredBy', {
+                                        name: nameOf(r.entered_by)!,
+                                      })
+                                    : null}
+                                </div>
+                              </td>
+                              <td className="py-2 pr-3 text-right font-mono">
+                                {formatNumber(r.impressions)}
+                              </td>
+                              <td className="py-2 pr-3 text-right font-mono">
+                                {formatNumber(r.clicks)}
+                              </td>
+                              <td className="py-2 pr-3 text-right font-mono">
+                                {formatNumber(r.leads)}
+                              </td>
+                              <td className="py-2 pr-3 text-right font-mono">
+                                {formatNumber(r.quality_leads)}
+                              </td>
+                              <td className="py-2 pr-3 text-right font-mono">
+                                {r.spend === null
+                                  ? '–'
+                                  : formatMoney(Number(r.spend), currency)}
+                              </td>
+                              <td
+                                className="text-muted-foreground max-w-64 truncate py-2 pr-3"
+                                title={r.notes ?? ''}
+                              >
+                                {r.notes ?? ''}
+                              </td>
+                              <td className="py-2 text-right whitespace-nowrap">
+                                {canEdit ? (
+                                  <>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon-xs"
+                                      aria-label={`${t('common.edit')}: ${period}`}
+                                      onClick={() =>
+                                        setReporting({ channel: ch, result: r })
+                                      }
+                                    >
+                                      <Pencil />
+                                    </Button>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon-xs"
+                                      aria-label={`${t('common.delete')}: ${period}`}
+                                      onClick={() =>
+                                        void ops.remove('channel_results', r.id)
+                                      }
+                                    >
+                                      <Trash2 />
+                                    </Button>
+                                  </>
+                                ) : null}
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
@@ -417,6 +428,8 @@ function ChannelDialog({
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
   const [busy, setBusy] = useState(false);
+  const dirty = !!(label || budget || start || end || owner);
+  const guard = useDiscardGuard(dirty, () => onOpenChange(false));
 
   async function save() {
     setBusy(true);
@@ -437,111 +450,115 @@ function ChannelDialog({
       return toast.error(t('common.saveFailed', { message: error.message }));
     setLabel('');
     setBudget('');
+    setStart('');
+    setEnd('');
+    setOwner('');
     onOpenChange(false);
     onSaved();
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t('channels.add')}</DialogTitle>
-        </DialogHeader>
-        <div className="grid gap-3">
-          <div className="grid grid-cols-2 gap-3">
-            <Field label={t('channels.platform')}>
-              <NativeSelect
-                value={platform}
-                onChange={(e) => setPlatform(e.target.value as Platform)}
-              >
-                {PLATFORMS.map((p) => (
-                  <option key={p} value={p}>
-                    {t(`platform.${p}`)}
-                  </option>
-                ))}
-              </NativeSelect>
+    <>
+      <Dialog
+        open={open}
+        onOpenChange={(o) => (o ? onOpenChange(true) : guard.request())}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{t('channels.add')}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-3">
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={t('channels.platform')}>
+                <ChoiceSelect
+                  ariaLabel={t('channels.platform')}
+                  value={platform}
+                  onChange={(v) => setPlatform(v as Platform)}
+                  choices={PLATFORMS.map((p) => ({
+                    value: p,
+                    label: t(`platform.${p}`),
+                  }))}
+                />
+              </Field>
+              <Field label={t('channels.objective')}>
+                <ChoiceSelect
+                  ariaLabel={t('channels.objective')}
+                  value={objective}
+                  onChange={(v) => setObjective(v as Objective | '')}
+                  choices={OBJECTIVES.map((o) => ({
+                    value: o,
+                    label: t(`objective.${o}`),
+                  }))}
+                  emptyLabel={t('common.none')}
+                />
+              </Field>
+            </div>
+            <Field label={t('channels.label')}>
+              <Input
+                value={label}
+                onChange={(e) => setLabel(e.target.value)}
+                placeholder={t('channels.labelPlaceholder')}
+                maxLength={120}
+              />
             </Field>
-            <Field label={t('channels.objective')}>
-              <NativeSelect
-                value={objective}
-                onChange={(e) => setObjective(e.target.value as Objective)}
-              >
-                <option value="">{t('common.none')}</option>
-                {OBJECTIVES.map((o) => (
-                  <option key={o} value={o}>
-                    {t(`objective.${o}`)}
-                  </option>
-                ))}
-              </NativeSelect>
-            </Field>
-          </div>
-          <Field label={t('channels.label')}>
-            <Input
-              value={label}
-              onChange={(e) => setLabel(e.target.value)}
-              placeholder={t('channels.labelPlaceholder')}
-              maxLength={120}
-            />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label={t('channels.owner')}>
-              <NativeSelect
-                value={owner}
-                onChange={(e) => setOwner(e.target.value)}
-              >
-                <PersonOptions
-                  members={members}
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={t('channels.owner')}>
+                <ChoiceSelect
+                  ariaLabel={t('channels.owner')}
+                  value={owner}
+                  onChange={setOwner}
+                  choices={personChoices(members)}
                   emptyLabel={t('common.unassigned')}
                 />
-              </NativeSelect>
-            </Field>
-            <Field label={t('channels.status')}>
-              <NativeSelect
-                value={status}
-                onChange={(e) => setStatus(e.target.value as ChannelStatus)}
-              >
-                {CHANNEL_STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {t(`channelStatus.${s}`)}
-                  </option>
-                ))}
-              </NativeSelect>
-            </Field>
+              </Field>
+              <Field label={t('channels.status')}>
+                <ChoiceSelect
+                  ariaLabel={t('channels.status')}
+                  value={status}
+                  onChange={(v) => setStatus(v as ChannelStatus)}
+                  choices={CHANNEL_STATUSES.map((s) => ({
+                    value: s,
+                    label: t(`channelStatus.${s}`),
+                  }))}
+                />
+              </Field>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <Field label={t('channels.budget')}>
+                <Input
+                  inputMode="decimal"
+                  value={budget}
+                  onChange={(e) => setBudget(e.target.value)}
+                />
+              </Field>
+              <Field label={t('channels.start')}>
+                <DateField
+                  value={start}
+                  onChange={setStart}
+                  ariaLabel={t('channels.start')}
+                />
+              </Field>
+              <Field label={t('channels.end')}>
+                <DateField
+                  value={end}
+                  onChange={setEnd}
+                  ariaLabel={t('channels.end')}
+                />
+              </Field>
+            </div>
           </div>
-          <div className="grid grid-cols-3 gap-3">
-            <Field label={t('channels.budget')}>
-              <Input
-                inputMode="decimal"
-                value={budget}
-                onChange={(e) => setBudget(e.target.value)}
-              />
-            </Field>
-            <Field label={t('channels.start')}>
-              <Input
-                type="date"
-                value={start}
-                onChange={(e) => setStart(e.target.value)}
-              />
-            </Field>
-            <Field label={t('channels.end')}>
-              <Input
-                type="date"
-                value={end}
-                onChange={(e) => setEnd(e.target.value)}
-              />
-            </Field>
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            {t('common.cancel')}
-          </Button>
-          <Button onClick={() => void save()} disabled={busy}>
-            {busy ? t('common.saving') : t('common.add')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          <DialogFooter>
+            <Button variant="ghost" onClick={guard.request}>
+              {t('common.cancel')}
+            </Button>
+            <Button onClick={() => void save()} disabled={busy}>
+              {busy ? t('common.saving') : t('common.add')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {guard.dialog}
+    </>
   );
 }
 
@@ -589,6 +606,7 @@ function ResultsDialog({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const [initial, setInitial] = useState('');
 
   // Reset the form whenever a different channel or report is opened.
   const key = target
@@ -597,19 +615,21 @@ function ResultsDialog({
   if (key !== loadedFor) {
     setLoadedFor(key);
     const r = target?.result;
-    setValues(
-      Object.fromEntries(
-        RESULT_FIELDS.map((f) => [
-          f,
-          r && r[f] !== null && r[f] !== undefined ? String(r[f]) : '',
-        ])
-      )
+    const vals = Object.fromEntries(
+      RESULT_FIELDS.map((f) => [
+        f,
+        r && r[f] !== null && r[f] !== undefined ? String(r[f]) : '',
+      ])
     );
+    setValues(vals);
     setFrom(r?.period_start ?? addDays(today, -7));
     setTo(r?.period_end ?? addDays(today, -1));
     setNotes(r?.notes ?? '');
+    setInitial(JSON.stringify([vals, r?.notes ?? '']));
     setError(null);
   }
+  const dirty = !!target && JSON.stringify([values, notes]) !== initial;
+  const guard = useDiscardGuard(dirty, onClose);
 
   async function save() {
     if (!target) return;
@@ -654,102 +674,114 @@ function ResultsDialog({
   }
 
   return (
-    <Dialog open={!!target} onOpenChange={(v) => (!v ? onClose() : undefined)}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>
-            {t('results.title')}
-            {target ? (
-              <span className="text-muted-foreground">
-                {' '}
-                · {t(`platform.${target.channel.platform}`)}
-              </span>
-            ) : null}
-          </DialogTitle>
-        </DialogHeader>
-        <div className="grid gap-3">
-          <div className="flex flex-wrap items-end gap-2">
-            <Field label={t('results.from')} className="flex-1">
-              <Input
-                type="date"
-                value={from}
-                onChange={(e) => setFrom(e.target.value)}
-              />
-            </Field>
-            <Field label={t('results.to')} className="flex-1">
-              <Input
-                type="date"
-                value={to}
-                onChange={(e) => setTo(e.target.value)}
-              />
-            </Field>
-            <Button
-              variant="outline"
-              size="sm"
-              type="button"
-              onClick={() => {
-                setFrom(addDays(today, -7));
-                setTo(addDays(today, -1));
-              }}
-            >
-              {t('results.thisWeek')}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              type="button"
-              onClick={() => {
-                setFrom(addDays(today, -1));
-                setTo(addDays(today, -1));
-              }}
-            >
-              {t('results.yesterday')}
-            </Button>
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {RESULT_FIELDS.map((f) => (
-              <Field
-                key={f}
-                label={
-                  f === 'spend'
-                    ? `${t('results.spend')} (${currency})`
-                    : t(`results.${FIELD_LABEL[f]}` as 'results.leads')
-                }
-              >
-                <Input
-                  inputMode={f === 'spend' ? 'decimal' : 'numeric'}
-                  className="font-mono tabular-nums"
-                  value={values[f] ?? ''}
-                  onChange={(e) =>
-                    setValues((v) => ({ ...v, [f]: e.target.value }))
-                  }
+    <>
+      <Dialog
+        open={!!target}
+        onOpenChange={(v) => (!v ? guard.request() : undefined)}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>
+              {t('results.title')}
+              {target ? (
+                <span className="text-muted-foreground">
+                  {' '}
+                  · {t(`platform.${target.channel.platform}`)}
+                </span>
+              ) : null}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-3">
+            <div className="grid grid-cols-2 gap-2">
+              <Field label={t('results.from')}>
+                <DateField
+                  value={from}
+                  onChange={setFrom}
+                  ariaLabel={t('results.from')}
                 />
               </Field>
-            ))}
+              <Field label={t('results.to')}>
+                <DateField
+                  value={to}
+                  onChange={setTo}
+                  ariaLabel={t('results.to')}
+                />
+              </Field>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                type="button"
+                onClick={() => {
+                  setFrom(addDays(today, -7));
+                  setTo(addDays(today, -1));
+                }}
+              >
+                {t('results.thisWeek')}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                type="button"
+                onClick={() => {
+                  setFrom(addDays(today, -1));
+                  setTo(addDays(today, -1));
+                }}
+              >
+                {t('results.yesterday')}
+              </Button>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {RESULT_FIELDS.map((f) => (
+                <Field
+                  key={f}
+                  label={
+                    f === 'spend'
+                      ? `${t('results.spend')} (${currency})`
+                      : t(`results.${FIELD_LABEL[f]}` as 'results.leads')
+                  }
+                >
+                  <Input
+                    inputMode={f === 'spend' ? 'decimal' : 'numeric'}
+                    className="font-mono tabular-nums"
+                    value={values[f] ?? ''}
+                    onChange={(e) =>
+                      setValues((v) => ({ ...v, [f]: e.target.value }))
+                    }
+                  />
+                </Field>
+              ))}
+            </div>
+            <p className="text-muted-foreground -mt-1 text-xs">
+              {t('results.qualityLeads')}: {t('results.qualityHint')}
+            </p>
+            <Field label={t('results.notes')}>
+              <Textarea
+                rows={2}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder={t('results.notesPlaceholder')}
+                maxLength={2000}
+              />
+            </Field>
+            {error ? (
+              <p role="alert" className="text-destructive text-sm">
+                {error}
+              </p>
+            ) : null}
           </div>
-          <p className="text-muted-foreground -mt-1 text-xs">
-            {t('results.qualityLeads')}: {t('results.qualityHint')}
-          </p>
-          <Field label={t('results.notes')}>
-            <Textarea
-              rows={2}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder={t('results.notesPlaceholder')}
-              maxLength={2000}
-            />
-          </Field>
-          {error ? <p className="text-destructive text-sm">{error}</p> : null}
-        </div>
-        <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>
-            {t('common.cancel')}
-          </Button>
-          <Button onClick={() => void save()} disabled={busy}>
-            {busy ? t('common.saving') : t('common.save')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          <DialogFooter>
+            <Button variant="ghost" onClick={guard.request}>
+              {t('common.cancel')}
+            </Button>
+            <Button onClick={() => void save()} disabled={busy}>
+              {busy ? t('common.saving') : t('common.save')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {guard.dialog}
+    </>
   );
 }

@@ -5,6 +5,7 @@ import {
   campaignHealth,
   daysBetween,
   normalizeSize,
+  patchWork,
   resultRates,
   sumResults,
   todayISO,
@@ -190,5 +191,30 @@ describe('campaign health', () => {
       campaignHealth({ status: 'completed', launch_date: '2026-01-01' }, TODAY)
         .level
     ).toBe('closed');
+  });
+});
+
+
+describe("patchWork", () => {
+  const base = [
+    {
+      id: "c1",
+      campaign_tasks: [{ id: "t1", status: "todo" }, { id: "t2", status: "todo" }],
+      campaign_creatives: [],
+      campaign_channels: [{ id: "h1", channel_results: [{ id: "r1", leads: 4 }] }],
+    },
+  ];
+  it("updates one task and leaves the rest untouched", () => {
+    const next = patchWork(base, "campaign_tasks", "t1", { status: "done" });
+    expect(next[0].campaign_tasks[0]).toEqual({ id: "t1", status: "done" });
+    expect(next[0].campaign_tasks[1]).toBe(base[0].campaign_tasks[1]);
+    expect(next[0].campaign_channels).toBe(base[0].campaign_channels);
+  });
+  it("removes rows, including nested results", () => {
+    expect(patchWork(base, "campaign_tasks", "t2", null)[0].campaign_tasks).toHaveLength(1);
+    expect(patchWork(base, "channel_results", "r1", null)[0].campaign_channels[0].channel_results).toEqual([]);
+  });
+  it("returns the same campaign when the id isn't there", () => {
+    expect(patchWork(base, "campaign_tasks", "nope", { status: "done" })[0]).toBe(base[0]);
   });
 });

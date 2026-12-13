@@ -93,13 +93,14 @@ export function DepartmentPicker({
       <DropdownMenuTrigger
         disabled={!canEdit || saving}
         title={t('routeTitle')}
+        aria-label={`${t('routeTitle')}: ${label}`}
         className={cn(
-          'hover:bg-muted inline-flex h-7 max-w-[10rem] items-center justify-center gap-1 rounded-md px-2 text-xs disabled:opacity-60',
+          'touch-target hover:bg-muted inline-flex h-7 max-w-[10rem] items-center justify-center gap-1 rounded-md px-2 text-xs disabled:opacity-60',
           current ? 'text-primary' : 'text-muted-foreground'
         )}
       >
         <Building2 className="h-3 w-3 shrink-0" />
-        <span className="hidden truncate sm:inline">{label}</span>
+        <span className="truncate">{label}</span>
         <ChevronDown className="h-3 w-3 shrink-0" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="border-border bg-popover">

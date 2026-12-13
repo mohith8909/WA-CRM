@@ -7,6 +7,24 @@ export function notificationText(
   names: { actor?: string | null; contact?: string | null },
   t: Translate
 ): { title: string; body: string | undefined } {
+  if (
+    notification.type === 'task_assigned' ||
+    notification.type === 'creative_assigned' ||
+    notification.type === 'creative_changes_requested'
+  ) {
+    // title = the task or creative, body = the campaign (see migration 073)
+    const key = {
+      task_assigned: 'taskAssignedTitle',
+      creative_assigned: 'creativeAssignedTitle',
+      creative_changes_requested: 'changesRequestedTitle',
+    }[notification.type];
+    return {
+      title: t(key, { actor: names.actor || t('unknownActor') }),
+      body: notification.body
+        ? t('campaignWorkBody', { item: notification.title, campaign: notification.body })
+        : notification.title,
+    };
+  }
   if (notification.type !== 'conversation_assigned') {
     return { title: notification.title, body: notification.body };
   }

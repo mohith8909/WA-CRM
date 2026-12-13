@@ -17,7 +17,7 @@ import {
   type CreativeStatus,
 } from '@/lib/campaigns/model';
 import type { CampaignCreative, TeamMember } from '@/lib/campaigns/types';
-import { blankToNull } from '@/lib/campaigns/data';
+import { blankToNull, type WorkOps } from '@/lib/campaigns/data';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -31,14 +31,19 @@ import {
   CREATIVE_STATUS_TONE,
   EmptyState,
   Field,
-  NativeSelect,
-  PersonOptions,
   StatusDot,
   formatDay,
 } from './bits';
+import {
+  ChoiceSelect,
+  DateField,
+  personChoices,
+  useDiscardGuard,
+} from './controls';
 
 interface Props {
   supabase: SupabaseClient;
+  ops: WorkOps;
   accountId: string;
   campaignId: string;
   creatives: CampaignCreative[];
@@ -59,6 +64,7 @@ const ORDER: Record<CreativeStatus, number> = {
 
 export function CreativesPanel({
   supabase,
+  ops,
   accountId,
   campaignId,
   creatives,
@@ -71,25 +77,10 @@ export function CreativesPanel({
   const today = todayISO();
   const nameOf = (id: string | null) =>
     members.find((m) => m.user_id === id)?.full_name ?? null;
-
-  async function setStatus(c: CampaignCreative, status: CreativeStatus) {
-    const { error } = await supabase
-      .from('campaign_creatives')
-      .update({ status })
-      .eq('id', c.id);
-    if (error)
-      return toast.error(t('common.saveFailed', { message: error.message }));
-    onChange();
-  }
-  async function remove(id: string) {
-    const { error } = await supabase
-      .from('campaign_creatives')
-      .delete()
-      .eq('id', id);
-    if (error)
-      return toast.error(t('common.saveFailed', { message: error.message }));
-    onChange();
-  }
+  const statusChoices = CREATIVE_STATUSES.map((s) => ({
+    value: s,
+    label: t(`creativeStatus.${s}`),
+  }));
 
   const sorted = [...creatives].sort(
     (a, b) =>
@@ -114,18 +105,18 @@ export function CreativesPanel({
           hint={t('creatives.emptyHint')}
         />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {sorted.map((c) => {
             const done = c.status === 'approved' || c.status === 'delivered';
             const late = isOverdue(c.due_date, done, today);
             return (
-              <article
+              <li
                 key={c.id}
                 className="motion-fade border-border flex flex-col gap-3 rounded-xl border p-4"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="leading-snug font-medium">{c.title}</h3>
+                    <h2 className="leading-snug font-medium">{c.title}</h2>
                     <p className="text-muted-foreground text-sm">
                       {[t(`format.${c.format}`), c.platform]
                         .filter(Boolean)
@@ -133,20 +124,22 @@ export function CreativesPanel({
                     </p>
                   </div>
                   {canEdit ? (
-                    <div className="flex shrink-0">
+                    <div className="flex shrink-0 gap-1">
                       <Button
                         variant="ghost"
-                        size="icon-xs"
-                        aria-label={t('common.edit')}
+                        size="icon-sm"
+                        aria-label={`${t('common.edit')}: ${c.title}`}
                         onClick={() => setEditing(c)}
                       >
                         <Pencil />
                       </Button>
                       <Button
                         variant="ghost"
-                        size="icon-xs"
-                        aria-label={t('common.delete')}
-                        onClick={() => remove(c.id)}
+                        size="icon-sm"
+                        aria-label={`${t('common.delete')}: ${c.title}`}
+                        onClick={() =>
+                          void ops.remove('campaign_creatives', c.id)
+                        }
                       >
                         <Trash2 />
                       </Button>
@@ -155,16 +148,19 @@ export function CreativesPanel({
                 </div>
 
                 {c.sizes.length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5">
+                  <ul
+                    className="flex flex-wrap gap-1.5"
+                    aria-label={t('creatives.sizes')}
+                  >
                     {c.sizes.map((s) => (
-                      <span
+                      <li
                         key={s}
                         className="bg-muted rounded-md px-1.5 py-0.5 font-mono text-xs tabular-nums"
                       >
                         {s}
-                      </span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 ) : null}
 
                 {c.requirements ? (
@@ -185,20 +181,18 @@ export function CreativesPanel({
                 <div className="border-border mt-auto grid gap-2 border-t pt-3 text-sm">
                   <div className="flex items-center justify-between gap-2">
                     {canEdit ? (
-                      <NativeSelect
-                        aria-label={t('creatives.status')}
-                        className="h-8 w-44"
+                      <ChoiceSelect
+                        ariaLabel={`${t('creatives.status')}: ${c.title}`}
+                        size="sm"
+                        className="w-44"
                         value={c.status}
-                        onChange={(e) =>
-                          setStatus(c, e.target.value as CreativeStatus)
+                        choices={statusChoices}
+                        onChange={(v) =>
+                          void ops.update('campaign_creatives', c.id, {
+                            status: v as CreativeStatus,
+                          })
                         }
-                      >
-                        {CREATIVE_STATUSES.map((s) => (
-                          <option key={s} value={s}>
-                            {t(`creativeStatus.${s}`)}
-                          </option>
-                        ))}
-                      </NativeSelect>
+                      />
                     ) : (
                       <StatusDot tone={CREATIVE_STATUS_TONE[c.status]}>
                         {t(`creativeStatus.${c.status}`)}
@@ -229,9 +223,9 @@ export function CreativesPanel({
                       href={c.share_link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-primary inline-flex items-center gap-1.5 hover:underline"
+                      className="touch-target text-primary inline-flex w-fit items-center gap-1.5 hover:underline"
                     >
-                      <ExternalLink className="size-3.5" />
+                      <ExternalLink className="size-3.5" aria-hidden />
                       {t('creatives.openLink')}
                     </a>
                   ) : (
@@ -240,10 +234,10 @@ export function CreativesPanel({
                     </span>
                   )}
                 </div>
-              </article>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       <CreativeSheet
@@ -257,6 +251,20 @@ export function CreativesPanel({
       />
     </div>
   );
+}
+
+interface CreativeValues {
+  title: string;
+  format: CreativeFormat;
+  platform: string;
+  sizes: string[];
+  requirements: string;
+  copy: string;
+  assignee: string;
+  due: string;
+  status: CreativeStatus;
+  link: string;
+  feedback: string;
 }
 
 function CreativeSheet({
@@ -277,18 +285,9 @@ function CreativeSheet({
   onSaved: () => void;
 }) {
   const t = useTranslations('Campaigns');
-  const [title, setTitle] = useState('');
-  const [format, setFormat] = useState<CreativeFormat>('static');
-  const [platform, setPlatform] = useState('');
-  const [sizes, setSizes] = useState<string[]>([]);
+  const [v, setV] = useState<CreativeValues | null>(null);
+  const [initial, setInitial] = useState('');
   const [sizeInput, setSizeInput] = useState('');
-  const [requirements, setRequirements] = useState('');
-  const [copy, setCopy] = useState('');
-  const [assignee, setAssignee] = useState('');
-  const [due, setDue] = useState('');
-  const [status, setStatus] = useState<CreativeStatus>('requested');
-  const [link, setLink] = useState('');
-  const [feedback, setFeedback] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
@@ -297,40 +296,54 @@ function CreativeSheet({
   if (key !== loadedFor) {
     setLoadedFor(key);
     const c = target && target !== 'new' ? target : null;
-    setTitle(c?.title ?? '');
-    setFormat(c?.format ?? 'static');
-    setPlatform(c?.platform ?? '');
-    setSizes(c?.sizes ?? []);
+    const start: CreativeValues = {
+      title: c?.title ?? '',
+      format: c?.format ?? 'static',
+      platform: c?.platform ?? '',
+      sizes: c?.sizes ?? [],
+      requirements: c?.requirements ?? '',
+      copy: c?.copy_text ?? '',
+      assignee: c?.assignee_id ?? '',
+      due: c?.due_date ?? '',
+      status: c?.status ?? 'requested',
+      link: c?.share_link ?? '',
+      feedback: c?.client_feedback ?? '',
+    };
+    setV(start);
+    setInitial(JSON.stringify(start));
     setSizeInput('');
-    setRequirements(c?.requirements ?? '');
-    setCopy(c?.copy_text ?? '');
-    setAssignee(c?.assignee_id ?? '');
-    setDue(c?.due_date ?? '');
-    setStatus(c?.status ?? 'requested');
-    setLink(c?.share_link ?? '');
-    setFeedback(c?.client_feedback ?? '');
     setError(null);
   }
+  const dirty =
+    !!v &&
+    target !== null &&
+    (JSON.stringify(v) !== initial || sizeInput.trim() !== '');
+  const guard = useDiscardGuard(dirty, onClose);
+  const set = <K extends keyof CreativeValues>(
+    k: K,
+    value: CreativeValues[K]
+  ) => setV((x) => (x ? { ...x, [k]: value } : x));
 
   async function save() {
-    if (!title.trim()) return setError(t('form.nameRequired'));
-    const url = link.trim();
+    if (!v) return;
+    if (!v.title.trim()) return setError(t('form.nameRequired'));
+    const url = v.link.trim();
     if (url && !/^https:\/\/\S+$/i.test(url))
       return setError(t('creatives.linkInvalid'));
-    const finalSizes = sizeInput.trim() ? addSize(sizes, sizeInput) : sizes;
+    const finalSizes = sizeInput.trim() ? addSize(v.sizes, sizeInput) : v.sizes;
     setBusy(true);
     const row = {
-      title: title.trim(),
-      format,
-      platform: blankToNull(platform),
+      title: v.title.trim(),
+      format: v.format,
+      platform: blankToNull(v.platform),
       sizes: finalSizes,
-      requirements: blankToNull(requirements),
-      copy_text: blankToNull(copy),
-      assignee_id: assignee || null,
-      due_date: due || null,
-      status,
+      requirements: blankToNull(v.requirements),
+      copy_text: blankToNull(v.copy),
+      assignee_id: v.assignee || null,
+      due_date: v.due || null,
+      status: v.status,
       share_link: url || null,
-      client_feedback: blankToNull(feedback),
+      client_feedback: blankToNull(v.feedback),
     };
     const { error: err } =
       target && target !== 'new'
@@ -349,183 +362,197 @@ function CreativeSheet({
   }
 
   return (
-    <Sheet
-      open={target !== null}
-      onOpenChange={(v) => (!v ? onClose() : undefined)}
-    >
-      <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
-        <SheetHeader>
-          <SheetTitle>
-            {target === 'new' ? t('creatives.add') : t('common.edit')}
-          </SheetTitle>
-        </SheetHeader>
-        <form
-          className="grid gap-4 px-4 pb-6"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void save();
-          }}
-        >
-          <Field label={t('creatives.title')}>
-            <Input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder={t('creatives.titlePlaceholder')}
-              maxLength={200}
-            />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label={t('creatives.format')}>
-              <NativeSelect
-                value={format}
-                onChange={(e) => setFormat(e.target.value as CreativeFormat)}
-              >
-                {CREATIVE_FORMATS.map((f) => (
-                  <option key={f} value={f}>
-                    {t(`format.${f}`)}
-                  </option>
-                ))}
-              </NativeSelect>
-            </Field>
-            <Field label={t('creatives.platform')}>
-              <Input
-                value={platform}
-                onChange={(e) => setPlatform(e.target.value)}
-                placeholder={t('creatives.platformPlaceholder')}
-                maxLength={60}
-              />
-            </Field>
-          </div>
-
-          <div className="grid gap-1.5 text-sm">
-            <span className="text-muted-foreground">
-              {t('creatives.sizes')}
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {sizes.map((s) => (
-                <span
-                  key={s}
-                  className="bg-muted inline-flex items-center gap-1 rounded-md py-0.5 pr-1 pl-2 font-mono text-xs"
-                >
-                  {s}
-                  <button
-                    type="button"
-                    aria-label={t('creatives.removeSize', { size: s })}
-                    onClick={() => setSizes(sizes.filter((x) => x !== s))}
-                    className="text-muted-foreground hover:text-foreground rounded p-0.5"
-                  >
-                    <X className="size-3" />
-                  </button>
-                </span>
-              ))}
-            </div>
-            <Input
-              value={sizeInput}
-              onChange={(e) => setSizeInput(e.target.value)}
-              placeholder={t('creatives.sizesPlaceholder')}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ',') {
-                  e.preventDefault();
-                  setSizes(addSize(sizes, sizeInput));
-                  setSizeInput('');
-                }
+    <>
+      <Sheet
+        open={target !== null}
+        onOpenChange={(o) => (!o ? guard.request() : undefined)}
+      >
+        <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader>
+            <SheetTitle>
+              {target === 'new' ? t('creatives.add') : t('common.edit')}
+            </SheetTitle>
+          </SheetHeader>
+          {v ? (
+            <form
+              className="grid gap-4 px-4 pb-6"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void save();
               }}
-            />
-            <div className="flex flex-wrap gap-1.5">
-              {SIZE_PRESETS.filter((p) => !sizes.includes(p.size)).map((p) => (
-                <button
-                  key={p.size}
-                  type="button"
-                  onClick={() => setSizes(addSize(sizes, p.size))}
-                  className="border-border text-muted-foreground hover:border-primary hover:text-foreground rounded-md border px-2 py-0.5 text-xs transition-colors"
-                  title={p.size}
-                >
-                  {p.label}
-                  {p.size !== p.label.split(' ').pop() ? (
-                    <span className="ml-1 font-mono">{p.size}</span>
-                  ) : null}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <Field label={t('creatives.requirements')}>
-            <Textarea
-              rows={4}
-              value={requirements}
-              onChange={(e) => setRequirements(e.target.value)}
-              placeholder={t('creatives.requirementsPlaceholder')}
-              maxLength={4000}
-            />
-          </Field>
-          <Field label={t('creatives.copy')}>
-            <Textarea
-              rows={2}
-              value={copy}
-              onChange={(e) => setCopy(e.target.value)}
-              maxLength={4000}
-            />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label={t('creatives.assignee')}>
-              <NativeSelect
-                value={assignee}
-                onChange={(e) => setAssignee(e.target.value)}
-              >
-                <PersonOptions
-                  members={members}
-                  emptyLabel={t('common.unassigned')}
-                />
-              </NativeSelect>
-            </Field>
-            <Field label={t('creatives.dueDate')}>
-              <Input
-                type="date"
-                value={due}
-                onChange={(e) => setDue(e.target.value)}
-              />
-            </Field>
-          </div>
-          <Field label={t('creatives.status')}>
-            <NativeSelect
-              value={status}
-              onChange={(e) => setStatus(e.target.value as CreativeStatus)}
             >
-              {CREATIVE_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {t(`creativeStatus.${s}`)}
-                </option>
-              ))}
-            </NativeSelect>
-          </Field>
-          <Field label={t('creatives.link')}>
-            <Input
-              type="url"
-              value={link}
-              onChange={(e) => setLink(e.target.value)}
-              placeholder={t('creatives.linkPlaceholder')}
-            />
-          </Field>
-          <Field label={t('creatives.feedback')}>
-            <Textarea
-              rows={2}
-              value={feedback}
-              onChange={(e) => setFeedback(e.target.value)}
-              placeholder={t('creatives.feedbackPlaceholder')}
-              maxLength={4000}
-            />
-          </Field>
-          {error ? <p className="text-destructive text-sm">{error}</p> : null}
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={onClose}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" disabled={busy}>
-              {busy ? t('common.saving') : t('common.save')}
-            </Button>
-          </div>
-        </form>
-      </SheetContent>
-    </Sheet>
+              <Field label={t('creatives.title')}>
+                <Input
+                  value={v.title}
+                  onChange={(e) => set('title', e.target.value)}
+                  placeholder={t('creatives.titlePlaceholder')}
+                  maxLength={200}
+                />
+              </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label={t('creatives.format')}>
+                  <ChoiceSelect
+                    ariaLabel={t('creatives.format')}
+                    value={v.format}
+                    onChange={(x) => set('format', x as CreativeFormat)}
+                    choices={CREATIVE_FORMATS.map((f) => ({
+                      value: f,
+                      label: t(`format.${f}`),
+                    }))}
+                  />
+                </Field>
+                <Field label={t('creatives.platform')}>
+                  <Input
+                    value={v.platform}
+                    onChange={(e) => set('platform', e.target.value)}
+                    placeholder={t('creatives.platformPlaceholder')}
+                    maxLength={60}
+                  />
+                </Field>
+              </div>
+
+              <fieldset className="grid gap-1.5 text-sm">
+                <legend className="text-muted-foreground mb-1.5">
+                  {t('creatives.sizes')}
+                </legend>
+                {v.sizes.length > 0 ? (
+                  <ul className="flex flex-wrap gap-1.5">
+                    {v.sizes.map((s) => (
+                      <li
+                        key={s}
+                        className="bg-muted inline-flex items-center gap-1 rounded-md py-0.5 pr-1 pl-2 font-mono text-xs"
+                      >
+                        {s}
+                        <button
+                          type="button"
+                          aria-label={t('creatives.removeSize', { size: s })}
+                          onClick={() =>
+                            set(
+                              'sizes',
+                              v.sizes.filter((x) => x !== s)
+                            )
+                          }
+                          className="touch-target text-muted-foreground hover:text-foreground rounded p-0.5"
+                        >
+                          <X className="size-3" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <Input
+                  value={sizeInput}
+                  aria-label={t('creatives.sizes')}
+                  onChange={(e) => setSizeInput(e.target.value)}
+                  placeholder={t('creatives.sizesPlaceholder')}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ',') {
+                      e.preventDefault();
+                      set('sizes', addSize(v.sizes, sizeInput));
+                      setSizeInput('');
+                    }
+                  }}
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {SIZE_PRESETS.filter((p) => !v.sizes.includes(p.size)).map(
+                    (p) => (
+                      <button
+                        key={p.size}
+                        type="button"
+                        onClick={() => set('sizes', addSize(v.sizes, p.size))}
+                        className="border-border text-muted-foreground hover:border-primary hover:text-foreground rounded-md border px-2 py-1 text-xs transition-colors pointer-coarse:py-2"
+                      >
+                        {p.label}
+                        {p.size !== p.label.split(' ').pop() ? (
+                          <span className="ml-1 font-mono">{p.size}</span>
+                        ) : null}
+                      </button>
+                    )
+                  )}
+                </div>
+              </fieldset>
+
+              <Field label={t('creatives.requirements')}>
+                <Textarea
+                  rows={4}
+                  value={v.requirements}
+                  onChange={(e) => set('requirements', e.target.value)}
+                  placeholder={t('creatives.requirementsPlaceholder')}
+                  maxLength={4000}
+                />
+              </Field>
+              <Field label={t('creatives.copy')}>
+                <Textarea
+                  rows={2}
+                  value={v.copy}
+                  onChange={(e) => set('copy', e.target.value)}
+                  maxLength={4000}
+                />
+              </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label={t('creatives.assignee')}>
+                  <ChoiceSelect
+                    ariaLabel={t('creatives.assignee')}
+                    value={v.assignee}
+                    onChange={(x) => set('assignee', x)}
+                    choices={personChoices(members)}
+                    emptyLabel={t('common.unassigned')}
+                  />
+                </Field>
+                <Field label={t('creatives.dueDate')}>
+                  <DateField
+                    value={v.due}
+                    onChange={(x) => set('due', x)}
+                    ariaLabel={t('creatives.dueDate')}
+                  />
+                </Field>
+              </div>
+              <Field label={t('creatives.status')}>
+                <ChoiceSelect
+                  ariaLabel={t('creatives.status')}
+                  value={v.status}
+                  onChange={(x) => set('status', x as CreativeStatus)}
+                  choices={CREATIVE_STATUSES.map((s) => ({
+                    value: s,
+                    label: t(`creativeStatus.${s}`),
+                  }))}
+                />
+              </Field>
+              <Field label={t('creatives.link')}>
+                <Input
+                  type="url"
+                  value={v.link}
+                  onChange={(e) => set('link', e.target.value)}
+                  placeholder={t('creatives.linkPlaceholder')}
+                />
+              </Field>
+              <Field label={t('creatives.feedback')}>
+                <Textarea
+                  rows={2}
+                  value={v.feedback}
+                  onChange={(e) => set('feedback', e.target.value)}
+                  placeholder={t('creatives.feedbackPlaceholder')}
+                  maxLength={4000}
+                />
+              </Field>
+              {error ? (
+                <p role="alert" className="text-destructive text-sm">
+                  {error}
+                </p>
+              ) : null}
+              <div className="flex justify-end gap-2">
+                <Button type="button" variant="ghost" onClick={guard.request}>
+                  {t('common.cancel')}
+                </Button>
+                <Button type="submit" disabled={busy}>
+                  {busy ? t('common.saving') : t('common.save')}
+                </Button>
+              </div>
+            </form>
+          ) : null}
+        </SheetContent>
+      </Sheet>
+      {guard.dialog}
+    </>
   );
 }

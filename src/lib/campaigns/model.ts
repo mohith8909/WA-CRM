@@ -417,3 +417,50 @@ export function campaignHealth(
 export function healthRank(level: HealthLevel): number {
   return { off_track: 0, at_risk: 1, on_track: 2, closed: 3 }[level];
 }
+
+// ---- local edits (instant updates before the server answers) --------
+
+export type WorkTable = "campaign_tasks" | "campaign_creatives" | "campaign_channels" | "channel_results";
+
+interface WithId {
+  id: string;
+}
+interface WorkShape {
+  campaign_tasks: WithId[];
+  campaign_creatives: WithId[];
+  campaign_channels: (WithId & { channel_results?: WithId[] })[];
+}
+
+/**
+ * Applies one change to the loaded campaigns: `patch` merges into the row
+ * with `id`, `null` removes it. Returns new arrays only where something
+ * changed, so React re-renders just what moved.
+ */
+export function patchWork<C extends WorkShape>(
+  campaigns: readonly C[],
+  table: WorkTable,
+  id: string,
+  patch: Record<string, unknown> | null
+): C[] {
+  const edit = <R extends WithId>(rows: R[]): R[] => {
+    if (!rows.some((r) => r.id === id)) return rows;
+    return patch === null
+      ? rows.filter((r) => r.id !== id)
+      : rows.map((r) => (r.id === id ? ({ ...r, ...patch } as R) : r));
+  };
+  return campaigns.map((c) => {
+    if (table === "channel_results") {
+      const channels = c.campaign_channels.map((h) => {
+        const results = h.channel_results ?? [];
+        const next = edit(results);
+        return next === results ? h : { ...h, channel_results: next };
+      });
+      return channels.some((h, i) => h !== c.campaign_channels[i])
+        ? { ...c, campaign_channels: channels }
+        : c;
+    }
+    const rows = c[table] as WithId[];
+    const next = edit(rows);
+    return next === rows ? c : { ...c, [table]: next };
+  });
+}

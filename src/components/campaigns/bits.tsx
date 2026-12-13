@@ -1,29 +1,9 @@
 'use client';
 
-import type { ReactNode, SelectHTMLAttributes } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import type { HealthLevel } from '@/lib/campaigns/model';
-import type { TeamMember, DepartmentLite } from '@/lib/campaigns/types';
-
-/** The native select used across the app's forms, styled to match. */
-export function NativeSelect({
-  className,
-  children,
-  ...props
-}: SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <select
-      {...props}
-      className={cn(
-        'border-border bg-muted text-foreground focus:border-primary h-9 w-full rounded-lg border px-2.5 text-sm transition-colors outline-none disabled:opacity-60',
-        className
-      )}
-    >
-      {children}
-    </select>
-  );
-}
 
 export function Field({
   label,
@@ -44,44 +24,6 @@ export function Field({
         <span className="text-muted-foreground text-xs">{hint}</span>
       ) : null}
     </label>
-  );
-}
-
-export function PersonOptions({
-  members,
-  emptyLabel,
-}: {
-  members: TeamMember[];
-  emptyLabel: string;
-}) {
-  return (
-    <>
-      <option value="">{emptyLabel}</option>
-      {members.map((m) => (
-        <option key={m.user_id} value={m.user_id}>
-          {m.full_name || m.email}
-        </option>
-      ))}
-    </>
-  );
-}
-
-export function DepartmentOptions({
-  departments,
-  emptyLabel,
-}: {
-  departments: DepartmentLite[];
-  emptyLabel: string;
-}) {
-  return (
-    <>
-      <option value="">{emptyLabel}</option>
-      {departments.map((d) => (
-        <option key={d.id} value={d.id}>
-          {d.name}
-        </option>
-      ))}
-    </>
   );
 }
 

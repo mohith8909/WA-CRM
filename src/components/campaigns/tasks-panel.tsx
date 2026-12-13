@@ -17,36 +17,39 @@ import type {
   DepartmentLite,
   TeamMember,
 } from '@/lib/campaigns/types';
+import type { WorkOps } from '@/lib/campaigns/data';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { EmptyState, formatDay } from './bits';
 import {
-  DepartmentOptions,
-  EmptyState,
-  NativeSelect,
-  PersonOptions,
-  formatDay,
-} from './bits';
+  ChoiceSelect,
+  DateField,
+  departmentChoices,
+  personChoices,
+} from './controls';
 
 interface Props {
   supabase: SupabaseClient;
+  ops: WorkOps;
   accountId: string;
   campaignId: string;
   tasks: CampaignTask[];
   members: TeamMember[];
   departments: DepartmentLite[];
   canEdit: boolean;
-  onChange: () => void;
+  onCreated: () => void;
 }
 
 export function TasksPanel({
   supabase,
+  ops,
   accountId,
   campaignId,
   tasks,
   members,
   departments,
   canEdit,
-  onChange,
+  onCreated,
 }: Props) {
   const t = useTranslations('Campaigns');
   const [title, setTitle] = useState('');
@@ -61,6 +64,10 @@ export function TasksPanel({
     .filter((x) => x.status !== 'done')
     .sort((a, b) => (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999'));
   const done = tasks.filter((x) => x.status === 'done');
+  const statusChoices = TASK_STATUSES.map((s) => ({
+    value: s,
+    label: t(`taskStatus.${s}`),
+  }));
 
   async function add() {
     if (!title.trim()) return;
@@ -78,27 +85,7 @@ export function TasksPanel({
       return toast.error(t('common.saveFailed', { message: error.message }));
     setTitle('');
     setDue('');
-    onChange();
-  }
-
-  async function update(id: string, patch: Partial<CampaignTask>) {
-    const { error } = await supabase
-      .from('campaign_tasks')
-      .update(patch)
-      .eq('id', id);
-    if (error)
-      return toast.error(t('common.saveFailed', { message: error.message }));
-    onChange();
-  }
-
-  async function remove(id: string) {
-    const { error } = await supabase
-      .from('campaign_tasks')
-      .delete()
-      .eq('id', id);
-    if (error)
-      return toast.error(t('common.saveFailed', { message: error.message }));
-    onChange();
+    onCreated();
   }
 
   const nameOf = (id: string | null) =>
@@ -107,82 +94,92 @@ export function TasksPanel({
     departments.find((d) => d.id === id)?.name ?? null;
 
   const row = (task: CampaignTask) => {
-    const late = isOverdue(task.due_date, task.status === 'done', today);
+    const isDone = task.status === 'done';
+    const late = isOverdue(task.due_date, isDone, today);
     return (
       <li
         key={task.id}
-        className="motion-fade border-border grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 border-b px-1 py-2.5 last:border-0 sm:grid-cols-[auto_1fr_9rem_8rem_6rem_8.5rem_auto]"
+        className="motion-fade border-border grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5 border-b px-1 py-3 last:border-0 md:grid-cols-[auto_1fr_9rem_8rem_6rem_9.5rem_auto] md:py-2.5"
       >
         <button
           type="button"
+          role="checkbox"
+          aria-checked={isDone}
           disabled={!canEdit}
-          aria-label={
-            task.status === 'done' ? t('tasks.reopen') : t('tasks.markDone')
-          }
+          aria-label={isDone ? t('tasks.reopen') : t('tasks.markDone')}
           onClick={() =>
-            update(task.id, {
-              status: task.status === 'done' ? 'todo' : 'done',
+            void ops.update('campaign_tasks', task.id, {
+              status: isDone ? 'todo' : 'done',
             })
           }
           className={cn(
-            'flex size-5 items-center justify-center rounded-md border transition-colors',
-            task.status === 'done'
+            'touch-target flex size-5 items-center justify-center rounded-md border transition-colors',
+            isDone
               ? 'border-primary bg-primary text-primary-foreground'
               : 'border-border hover:border-primary'
           )}
         >
-          {task.status === 'done' ? <Check className="size-3.5" /> : null}
+          {isDone ? <Check className="size-3.5" /> : null}
         </button>
         <span
           className={cn(
             'text-sm',
-            task.status === 'done' && 'text-muted-foreground line-through'
+            isDone && 'text-muted-foreground line-through'
           )}
         >
           {task.title}
         </span>
-        <span className="text-muted-foreground col-start-2 text-sm sm:col-start-auto">
+        <span className="text-muted-foreground col-start-2 text-sm md:col-start-auto">
           {nameOf(task.assignee_id) ?? t('common.unassigned')}
+          <span className="md:hidden">
+            {deptOf(task.department_id)
+              ? ` · ${deptOf(task.department_id)}`
+              : ''}
+            {task.due_date ? ' · ' : ''}
+            {task.due_date ? (
+              <span className={cn('tabular-nums', late && 'text-destructive')}>
+                {formatDay(task.due_date)}
+              </span>
+            ) : null}
+          </span>
         </span>
-        <span className="text-muted-foreground hidden text-sm sm:block">
+        <span className="text-muted-foreground hidden text-sm md:block">
           {deptOf(task.department_id) ?? '–'}
         </span>
         <span
           className={cn(
-            'col-start-2 text-sm tabular-nums sm:col-start-auto',
+            'hidden text-sm tabular-nums md:block',
             late ? 'text-destructive' : 'text-muted-foreground'
           )}
         >
           {task.due_date ? formatDay(task.due_date) : '–'}
         </span>
-        <NativeSelect
-          aria-label={t('list.colStatus')}
-          className="col-start-2 h-8 sm:col-start-auto"
-          value={task.status}
-          disabled={!canEdit}
-          onChange={(e) =>
-            update(task.id, { status: e.target.value as TaskStatus })
-          }
-        >
-          {TASK_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t(`taskStatus.${s}`)}
-            </option>
-          ))}
-        </NativeSelect>
-        {canEdit ? (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t('common.delete')}
-            className="text-muted-foreground hidden sm:inline-flex"
-            onClick={() => remove(task.id)}
-          >
-            <Trash2 className="size-4" />
-          </Button>
-        ) : (
-          <span />
-        )}
+        <div className="col-start-2 flex items-center gap-2 md:col-start-auto md:contents">
+          <ChoiceSelect
+            ariaLabel={t('list.colStatus')}
+            size="sm"
+            className="w-36 md:w-full"
+            value={task.status}
+            disabled={!canEdit}
+            choices={statusChoices}
+            onChange={(v) =>
+              void ops.update('campaign_tasks', task.id, {
+                status: v as TaskStatus,
+              })
+            }
+          />
+          {canEdit ? (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`${t('common.delete')}: ${task.title}`}
+              className="text-muted-foreground"
+              onClick={() => void ops.remove('campaign_tasks', task.id)}
+            >
+              <Trash2 className="size-4" />
+            </Button>
+          ) : null}
+        </div>
       </li>
     );
   };
@@ -191,7 +188,7 @@ export function TasksPanel({
     <div className="flex flex-col gap-4">
       {canEdit ? (
         <form
-          className="border-border grid gap-2 rounded-xl border p-3 sm:grid-cols-[1fr_10rem_9rem_9rem_auto]"
+          className="border-border grid gap-2 rounded-xl border p-3 md:grid-cols-[1fr_10rem_9rem_10rem_auto]"
           onSubmit={(e) => {
             e.preventDefault();
             void add();
@@ -203,31 +200,35 @@ export function TasksPanel({
             placeholder={t('tasks.titlePlaceholder')}
             maxLength={200}
             aria-label={t('tasks.titlePlaceholder')}
+            className="pointer-coarse:h-11"
           />
-          <NativeSelect
-            aria-label={t('tasks.assignee')}
-            value={assignee}
-            onChange={(e) => setAssignee(e.target.value)}
-          >
-            <PersonOptions members={members} emptyLabel={t('tasks.assignee')} />
-          </NativeSelect>
-          <NativeSelect
-            aria-label={t('tasks.department')}
-            value={department}
-            onChange={(e) => setDepartment(e.target.value)}
-          >
-            <DepartmentOptions
-              departments={departments}
+          <div className="grid grid-cols-2 gap-2 md:contents">
+            <ChoiceSelect
+              ariaLabel={t('tasks.assignee')}
+              value={assignee}
+              onChange={setAssignee}
+              choices={personChoices(members)}
+              emptyLabel={t('tasks.assignee')}
+            />
+            <ChoiceSelect
+              ariaLabel={t('tasks.department')}
+              value={department}
+              onChange={setDepartment}
+              choices={departmentChoices(departments)}
               emptyLabel={t('tasks.department')}
             />
-          </NativeSelect>
-          <Input
-            type="date"
-            aria-label={t('tasks.dueDate')}
+          </div>
+          <DateField
             value={due}
-            onChange={(e) => setDue(e.target.value)}
+            onChange={setDue}
+            ariaLabel={t('tasks.dueDate')}
+            placeholder={t('tasks.dueDate')}
           />
-          <Button type="submit" disabled={busy || !title.trim()}>
+          <Button
+            type="submit"
+            disabled={busy || !title.trim()}
+            className="pointer-coarse:h-11"
+          >
             <Plus className="size-4" />
             {t('tasks.add')}
           </Button>
@@ -238,15 +239,18 @@ export function TasksPanel({
         <EmptyState title={t('tasks.empty')} hint={t('tasks.emptyHint')} />
       ) : (
         <>
-          <ul className="border-border rounded-xl border px-3">
-            {open.map(row)}
-          </ul>
+          {open.length > 0 ? (
+            <ul className="border-border rounded-xl border px-3">
+              {open.map(row)}
+            </ul>
+          ) : null}
           {done.length > 0 ? (
             <div>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowDone((v) => !v)}
+                aria-expanded={showDone}
               >
                 {showDone
                   ? t('tasks.hideDone')

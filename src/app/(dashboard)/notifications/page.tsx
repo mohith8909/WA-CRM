@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { notificationsAccountFilter } from "@/lib/notifications/unread-count";
 import type { Notification } from "@/types";
-import { Bell, CheckCheck, Loader2, UserPlus } from "lucide-react";
+import { Bell, CheckCheck, ClipboardCheck, Loader2, Palette, RotateCcw, UserPlus } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,9 @@ import { notificationText } from "@/lib/notifications/notification-text";
 // (conversation_assigned) but this keeps future types a one-line add.
 const TYPE_ICON: Record<Notification["type"], typeof Bell> = {
   conversation_assigned: UserPlus,
+  task_assigned: ClipboardCheck,
+  creative_assigned: Palette,
+  creative_changes_requested: RotateCcw,
 };
 
 export default function NotificationsPage() {
@@ -147,6 +150,9 @@ export default function NotificationsPage() {
       if (!n.read_at) markRead(n.id);
       if (n.conversation_id) {
         router.push(`/inbox?c=${n.conversation_id}`);
+      } else if (n.campaign_id) {
+        const tab = n.type === "task_assigned" ? "tasks" : "creatives";
+        router.push(`/campaigns/${n.campaign_id}#${tab}`);
       }
     },
     [markRead, router],

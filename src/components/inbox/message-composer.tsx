@@ -641,6 +641,7 @@ export function MessageComposer({
             onClick={stopRecording}
             className="h-9 w-9 shrink-0 bg-primary p-0 hover:bg-primary/90"
             title={t("stopAndAttach")}
+            aria-label={t("stopAndAttach")}
           >
             <Square className="h-4 w-4" />
           </Button>
@@ -654,6 +655,7 @@ export function MessageComposer({
           {/* Attach menu — photo / video / document / voice. */}
           <DropdownMenu>
             <DropdownMenuTrigger
+              aria-label={t("attachMedia")}
               disabled={inputsDisabled || busy}
               title={
                 readOnly
@@ -694,6 +696,7 @@ export function MessageComposer({
               24h window like free-form text (interactive requires it). */}
           <DropdownMenu>
             <DropdownMenuTrigger
+              aria-label={t("moreActions")}
               disabled={inputsDisabled}
               title={
                 readOnly
@@ -724,6 +727,7 @@ export function MessageComposer({
             canAct={!readOnly}
             gateReason={tGate("reasons.sendMessages")}
             title={readOnly ? undefined : t("sendTemplate")}
+            aria-label={t("sendTemplate")}
             className="h-9 w-9 shrink-0 p-0 text-muted-foreground hover:text-foreground"
             onClick={onOpenTemplates}
           >
@@ -737,6 +741,7 @@ export function MessageComposer({
             gateReason={tGate("reasons.sendMessages")}
             disabled={drafting}
             title={readOnly ? undefined : t("draftWithAI")}
+            aria-label={t("draftWithAI")}
             className="h-9 w-9 shrink-0 p-0 text-muted-foreground hover:text-primary"
             onClick={handleDraft}
           >
@@ -778,6 +783,7 @@ export function MessageComposer({
             gateReason={tGate("reasons.sendMessages")}
             disabled={!text.trim() || sessionExpired || sending}
             onClick={handleSend}
+            aria-label={t("sendMessage")}
             className="order-1 h-9 w-9 shrink-0 bg-primary p-0 hover:bg-primary/90 disabled:opacity-40 sm:order-3"
           >
             <Send className="h-4 w-4" />
@@ -918,6 +924,7 @@ function MediaDraftPreview({
           gateReason={tGate("reasons.sendMessages")}
           disabled={busy}
           onClick={onSend}
+          aria-label={t("sendMessage")}
           className={cn(
             "h-9 w-9 shrink-0 bg-primary p-0 hover:bg-primary/90 disabled:opacity-40",
             draft.kind === "audio" && "ml-auto",

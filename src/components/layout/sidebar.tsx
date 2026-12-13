@@ -6,9 +6,7 @@ import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { useTotalUnread } from "@/hooks/use-total-unread";
-import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import {
-  Bell,
   Bot,
   ClipboardCheck,
   ExternalLink,
@@ -91,19 +89,33 @@ interface NavItem {
   beta?: boolean;
 }
 
-const navItems: NavItem[] = [
-  { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
-  { href: "/inbox", labelKey: "inbox", icon: MessageSquare },
-  { href: "/campaigns", labelKey: "campaigns", icon: Megaphone },
-  { href: "/my-work", labelKey: "myWork", icon: ClipboardCheck },
-  { href: "/operations", labelKey: "operations", icon: SquareKanban },
-  { href: "/notifications", labelKey: "notifications", icon: Bell },
-  { href: "/contacts", labelKey: "contacts", icon: Users },
-  { href: "/pipelines", labelKey: "pipelines", icon: GitBranch },
-  { href: "/broadcasts", labelKey: "broadcasts", icon: Radio },
-  { href: "/automations", labelKey: "automations", icon: Zap },
-  { href: "/flows", labelKey: "flows", icon: Workflow, beta: true },
-  { href: "/agents", labelKey: "aiAgents", icon: Bot },
+const navGroups: { labelKey: string; items: NavItem[] }[] = [
+  {
+    labelKey: "groupWork",
+    items: [
+      { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
+      { href: "/inbox", labelKey: "inbox", icon: MessageSquare },
+      { href: "/campaigns", labelKey: "campaigns", icon: Megaphone },
+      { href: "/my-work", labelKey: "myWork", icon: ClipboardCheck },
+      { href: "/operations", labelKey: "operations", icon: SquareKanban },
+    ],
+  },
+  {
+    labelKey: "groupClients",
+    items: [
+      { href: "/contacts", labelKey: "contacts", icon: Users },
+      { href: "/pipelines", labelKey: "pipelines", icon: GitBranch },
+    ],
+  },
+  {
+    labelKey: "groupMessaging",
+    items: [
+      { href: "/broadcasts", labelKey: "broadcasts", icon: Radio },
+      { href: "/automations", labelKey: "automations", icon: Zap },
+      { href: "/flows", labelKey: "flows", icon: Workflow, beta: true },
+      { href: "/agents", labelKey: "aiAgents", icon: Bot },
+    ],
+  },
 ];
 
 // Business development tools live on the agency website's staff area
@@ -136,7 +148,6 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
   const pathname = usePathname();
   const { profile, profileLoading, account, accountRole, signOut } = useAuth();
   const totalUnread = useTotalUnread();
-  const unreadNotifications = useUnreadNotifications();
   const { departments, myDepartmentIds } = useTeam();
   const showBd =
     accountRole === "owner" ||
@@ -212,7 +223,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
         <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-4">
           {/* Wordmark: the workspace's own name with a flat initial
               mark (unslop). Falls back to the product name. */}
-          <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5">
+          <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5 py-2">
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-foreground text-[13px] font-medium text-background">
               {(account?.name || t("title")).trim().charAt(0).toUpperCase()}
             </div>
@@ -232,8 +243,11 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
 
         {/* Main navigation */}
         <nav className="flex-1 overflow-y-auto px-3 py-4">
-          <ul className="flex flex-col gap-1">
-            {navItems.map((item) => {
+          {navGroups.map((group, gi) => (
+          <div key={group.labelKey} className={cn(gi > 0 && "mt-5")}>
+          <p className="mb-1 px-3 text-xs text-muted-foreground">{t(group.labelKey)}</p>
+          <ul className="flex flex-col gap-0.5">
+            {group.items.map((item) => {
               const isActive =
                 pathname === item.href ||
                 (item.href !== "/dashboard" && pathname.startsWith(item.href));
@@ -245,8 +259,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
               // even while the page is active — it reflects unread state
               // (cleared by marking notifications read), not "currently
               // viewing this section".
-              const showNotificationBadge =
-                item.href === "/notifications" && unreadNotifications > 0;
+
 
               return (
                 <li key={item.href}>
@@ -281,19 +294,13 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                         <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
                       </span>
                     )}
-                    {showNotificationBadge && (
-                      <span
-                        aria-label={t("unreadNotifications", { count: unreadNotifications })}
-                        className="font-mono text-xs text-foreground tabular-nums"
-                      >
-                        {unreadNotifications > 9 ? "9+" : unreadNotifications}
-                      </span>
-                    )}
                   </Link>
                 </li>
               );
             })}
           </ul>
+          </div>
+          ))}
 
           {showBd ? (
             <>

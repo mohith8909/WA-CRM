@@ -23,7 +23,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { DepartmentOptions, Field, NativeSelect, PersonOptions } from './bits';
+import { Field } from './bits';
+import {
+  ChoiceSelect,
+  DateField,
+  departmentChoices,
+  personChoices,
+  useDiscardGuard,
+} from './controls';
 
 export interface CampaignPrefill {
   name?: string;
@@ -44,6 +51,20 @@ interface Props {
   onSaved: (id: string) => void;
 }
 
+interface FormValues {
+  name: string;
+  client: string;
+  department: string;
+  owner: string;
+  status: CampaignStatus;
+  start: string;
+  launch: string;
+  end: string;
+  budget: string;
+  currency: string;
+  brief: string;
+}
+
 export function CampaignForm({
   open,
   onOpenChange,
@@ -57,17 +78,8 @@ export function CampaignForm({
   const supabase = useMemo(() => createClient(), []);
   const { accountId, user, defaultCurrency } = useAuth();
 
-  const [name, setName] = useState('');
-  const [client, setClient] = useState('');
-  const [department, setDepartment] = useState('');
-  const [owner, setOwner] = useState('');
-  const [status, setStatus] = useState<CampaignStatus>('planning');
-  const [start, setStart] = useState('');
-  const [launch, setLaunch] = useState('');
-  const [end, setEnd] = useState('');
-  const [budget, setBudget] = useState('');
-  const [currency, setCurrency] = useState(defaultCurrency || 'INR');
-  const [brief, setBrief] = useState('');
+  const [v, setV] = useState<FormValues | null>(null);
+  const [initial, setInitial] = useState<string>('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -75,39 +87,49 @@ export function CampaignForm({
   useEffect(() => {
     if (!open) return;
     const c = campaign;
-    setName(c?.name ?? prefill?.name ?? '');
-    setClient(c?.client_name ?? prefill?.client_name ?? '');
-    setDepartment(c?.department_id ?? '');
-    setOwner(c?.owner_id ?? user?.id ?? '');
-    setStatus(c?.status ?? 'planning');
-    setStart(c?.start_date ?? '');
-    setLaunch(c?.launch_date ?? '');
-    setEnd(c?.end_date ?? '');
     const b = c?.budget ?? prefill?.budget ?? null;
-    setBudget(b === null || b === undefined ? '' : String(b));
-    setCurrency(c?.currency ?? prefill?.currency ?? defaultCurrency ?? 'INR');
-    setBrief(c?.brief ?? '');
+    const start: FormValues = {
+      name: c?.name ?? prefill?.name ?? '',
+      client: c?.client_name ?? prefill?.client_name ?? '',
+      department: c?.department_id ?? '',
+      owner: c?.owner_id ?? user?.id ?? '',
+      status: c?.status ?? 'planning',
+      start: c?.start_date ?? '',
+      launch: c?.launch_date ?? '',
+      end: c?.end_date ?? '',
+      budget: b === null || b === undefined ? '' : String(b),
+      currency: c?.currency ?? prefill?.currency ?? defaultCurrency ?? 'INR',
+      brief: c?.brief ?? '',
+    };
+    setV(start);
+    setInitial(JSON.stringify(start));
     setError(null);
   }, [open, campaign, prefill, user, defaultCurrency]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
+  const dirty = !!v && JSON.stringify(v) !== initial;
+  const guard = useDiscardGuard(dirty, () => onOpenChange(false));
+  const set = <K extends keyof FormValues>(k: K, value: FormValues[K]) =>
+    setV((x) => (x ? { ...x, [k]: value } : x));
+
   async function save() {
-    if (!name.trim()) return setError(t('form.nameRequired'));
-    if (start && end && end < start) return setError(t('form.datesOrder'));
-    if (!accountId) return;
+    if (!v || !accountId) return;
+    if (!v.name.trim()) return setError(t('form.nameRequired'));
+    if (v.start && v.end && v.end < v.start)
+      return setError(t('form.datesOrder'));
     setSaving(true);
     const row = {
-      name: name.trim(),
-      client_name: blankToNull(client),
-      department_id: department || null,
-      owner_id: owner || null,
-      status,
-      start_date: start || null,
-      launch_date: launch || null,
-      end_date: end || null,
-      budget: numOrNull(budget),
-      currency,
-      brief: blankToNull(brief),
+      name: v.name.trim(),
+      client_name: blankToNull(v.client),
+      department_id: v.department || null,
+      owner_id: v.owner || null,
+      status: v.status,
+      start_date: v.start || null,
+      launch_date: v.launch || null,
+      end_date: v.end || null,
+      budget: numOrNull(v.budget),
+      currency: v.currency,
+      brief: blankToNull(v.brief),
     };
     const res = campaign
       ? await supabase
@@ -137,143 +159,145 @@ export function CampaignForm({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
-        <SheetHeader>
-          <SheetTitle>
-            {campaign ? t('form.editTitle') : t('form.newTitle')}
-          </SheetTitle>
-        </SheetHeader>
-        <form
-          className="grid gap-4 px-4 pb-6"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void save();
-          }}
-        >
-          <Field label={t('form.name')}>
-            <Input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={t('form.namePlaceholder')}
-              maxLength={120}
-              autoFocus
-            />
-          </Field>
-          <Field label={t('form.client')}>
-            <Input
-              value={client}
-              onChange={(e) => setClient(e.target.value)}
-              placeholder={t('form.clientPlaceholder')}
-              maxLength={120}
-            />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label={t('form.department')}>
-              <NativeSelect
-                value={department}
-                onChange={(e) => setDepartment(e.target.value)}
-              >
-                <DepartmentOptions
-                  departments={departments}
-                  emptyLabel={t('common.noDepartment')}
-                />
-              </NativeSelect>
-            </Field>
-            <Field label={t('form.owner')}>
-              <NativeSelect
-                value={owner}
-                onChange={(e) => setOwner(e.target.value)}
-              >
-                <PersonOptions
-                  members={members}
-                  emptyLabel={t('common.unassigned')}
-                />
-              </NativeSelect>
-            </Field>
-          </div>
-          <Field label={t('form.status')}>
-            <NativeSelect
-              value={status}
-              onChange={(e) => setStatus(e.target.value as CampaignStatus)}
+    <>
+      <Sheet
+        open={open}
+        onOpenChange={(o) => (o ? onOpenChange(true) : guard.request())}
+      >
+        <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader>
+            <SheetTitle>
+              {campaign ? t('form.editTitle') : t('form.newTitle')}
+            </SheetTitle>
+          </SheetHeader>
+          {v ? (
+            <form
+              className="grid gap-4 px-4 pb-6"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void save();
+              }}
             >
-              {CAMPAIGN_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {t(`status.${s}`)}
-                </option>
-              ))}
-            </NativeSelect>
-          </Field>
-          <div className="grid grid-cols-3 gap-3">
-            <Field label={t('form.startDate')}>
-              <Input
-                type="date"
-                value={start}
-                onChange={(e) => setStart(e.target.value)}
-              />
-            </Field>
-            <Field label={t('form.launchDate')}>
-              <Input
-                type="date"
-                value={launch}
-                onChange={(e) => setLaunch(e.target.value)}
-              />
-            </Field>
-            <Field label={t('form.endDate')}>
-              <Input
-                type="date"
-                value={end}
-                onChange={(e) => setEnd(e.target.value)}
-              />
-            </Field>
-          </div>
-          <div className="grid grid-cols-[1fr_7rem] gap-3">
-            <Field label={t('form.budget')}>
-              <Input
-                inputMode="decimal"
-                value={budget}
-                onChange={(e) => setBudget(e.target.value)}
-                className="tabular-nums"
-              />
-            </Field>
-            <Field label={t('form.currency')}>
-              <NativeSelect
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-              >
-                {CURRENCIES.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.code}
-                  </option>
-                ))}
-              </NativeSelect>
-            </Field>
-          </div>
-          <Field label={t('form.brief')}>
-            <Textarea
-              value={brief}
-              onChange={(e) => setBrief(e.target.value)}
-              placeholder={t('form.briefPlaceholder')}
-              rows={6}
-              maxLength={10000}
-            />
-          </Field>
-          {error ? <p className="text-destructive text-sm">{error}</p> : null}
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => onOpenChange(false)}
-            >
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? <Loader2 className="size-4 animate-spin" /> : null}
-              {saving ? t('common.saving') : t('common.save')}
-            </Button>
-          </div>
-        </form>
-      </SheetContent>
-    </Sheet>
+              <Field label={t('form.name')}>
+                <Input
+                  value={v.name}
+                  onChange={(e) => set('name', e.target.value)}
+                  placeholder={t('form.namePlaceholder')}
+                  maxLength={120}
+                  autoFocus
+                />
+              </Field>
+              <Field label={t('form.client')}>
+                <Input
+                  value={v.client}
+                  onChange={(e) => set('client', e.target.value)}
+                  placeholder={t('form.clientPlaceholder')}
+                  maxLength={120}
+                />
+              </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label={t('form.department')}>
+                  <ChoiceSelect
+                    ariaLabel={t('form.department')}
+                    value={v.department}
+                    onChange={(x) => set('department', x)}
+                    choices={departmentChoices(departments)}
+                    emptyLabel={t('common.noDepartment')}
+                  />
+                </Field>
+                <Field label={t('form.owner')}>
+                  <ChoiceSelect
+                    ariaLabel={t('form.owner')}
+                    value={v.owner}
+                    onChange={(x) => set('owner', x)}
+                    choices={personChoices(members)}
+                    emptyLabel={t('common.unassigned')}
+                  />
+                </Field>
+              </div>
+              <Field label={t('form.status')}>
+                <ChoiceSelect
+                  ariaLabel={t('form.status')}
+                  value={v.status}
+                  onChange={(x) => set('status', x as CampaignStatus)}
+                  choices={CAMPAIGN_STATUSES.map((s) => ({
+                    value: s,
+                    label: t(`status.${s}`),
+                  }))}
+                />
+              </Field>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <Field label={t('form.startDate')}>
+                  <DateField
+                    value={v.start}
+                    onChange={(x) => set('start', x)}
+                    ariaLabel={t('form.startDate')}
+                  />
+                </Field>
+                <Field label={t('form.launchDate')}>
+                  <DateField
+                    value={v.launch}
+                    onChange={(x) => set('launch', x)}
+                    ariaLabel={t('form.launchDate')}
+                  />
+                </Field>
+                <Field label={t('form.endDate')}>
+                  <DateField
+                    value={v.end}
+                    onChange={(x) => set('end', x)}
+                    ariaLabel={t('form.endDate')}
+                  />
+                </Field>
+              </div>
+              <div className="grid grid-cols-[1fr_7rem] gap-3">
+                <Field label={t('form.budget')}>
+                  <Input
+                    inputMode="decimal"
+                    value={v.budget}
+                    onChange={(e) => set('budget', e.target.value)}
+                    className="tabular-nums"
+                  />
+                </Field>
+                <Field label={t('form.currency')}>
+                  <ChoiceSelect
+                    ariaLabel={t('form.currency')}
+                    value={v.currency}
+                    onChange={(x) => set('currency', x)}
+                    choices={CURRENCIES.map((c) => ({
+                      value: c.code,
+                      label: c.code,
+                    }))}
+                  />
+                </Field>
+              </div>
+              <Field label={t('form.brief')}>
+                <Textarea
+                  value={v.brief}
+                  onChange={(e) => set('brief', e.target.value)}
+                  placeholder={t('form.briefPlaceholder')}
+                  rows={6}
+                  maxLength={10000}
+                />
+              </Field>
+              {error ? (
+                <p role="alert" className="text-destructive text-sm">
+                  {error}
+                </p>
+              ) : null}
+              <div className="flex justify-end gap-2">
+                <Button type="button" variant="ghost" onClick={guard.request}>
+                  {t('common.cancel')}
+                </Button>
+                <Button type="submit" disabled={saving}>
+                  {saving ? <Loader2 className="size-4 animate-spin" /> : null}
+                  {saving ? t('common.saving') : t('common.save')}
+                </Button>
+              </div>
+            </form>
+          ) : null}
+        </SheetContent>
+      </Sheet>
+      {guard.dialog}
+    </>
   );
 }

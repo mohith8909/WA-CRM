@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
-import { LogOut, Menu, Settings as SettingsIcon, User } from "lucide-react";
+import { Bell, LogOut, Menu, Settings as SettingsIcon, User } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
+import { CommandSearch } from "@/components/layout/command-search";
 import {
   Avatar,
   AvatarFallback,
@@ -18,28 +21,20 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ModeToggle } from "@/components/layout/mode-toggle";
 
-const pageTitles: Record<string, string> = {
+// Pages whose body has no heading of their own get their name in the top
+// bar; every other page names itself, so the bar shows search instead of
+// repeating the title.
+const headerTitles: Record<string, string> = {
   "/dashboard": "dashboard",
   "/inbox": "inbox",
-  "/notifications": "notifications",
-  "/contacts": "contacts",
   "/pipelines": "pipelines",
-  "/broadcasts": "broadcasts",
-  "/automations": "automations",
-  "/settings": "settings",
-  "/campaigns": "campaigns",
-  "/my-work": "myWork",
-  "/operations": "operations",
-  "/flows": "flows",
-  "/agents": "aiAgents",
 };
 
-function getPageTitleKey(pathname: string): string {
-  if (pageTitles[pathname]) return pageTitles[pathname];
-  const match = Object.entries(pageTitles).find(([path]) =>
-    pathname.startsWith(path),
+function getPageTitleKey(pathname: string): string | null {
+  const match = Object.entries(headerTitles).find(
+    ([path]) => pathname === path || pathname.startsWith(`${path}/`),
   );
-  return match ? match[1] : "dashboard";
+  return match ? match[1] : null;
 }
 
 interface HeaderProps {
@@ -55,6 +50,8 @@ export function Header({ onOpenSidebar }: HeaderProps) {
   const pathname = usePathname();
   const { profile, signOut } = useAuth();
   const titleKey = getPageTitleKey(pathname);
+  const unread = useUnreadNotifications();
+  const onNotifications = pathname.startsWith("/notifications");
 
   const initial =
     profile?.full_name?.charAt(0)?.toUpperCase() ??
@@ -73,12 +70,38 @@ export function Header({ onOpenSidebar }: HeaderProps) {
         >
           <Menu className="h-5 w-5" />
         </button>
-        <h1 className="truncate text-base font-medium text-foreground sm:text-lg">
-          {t(titleKey as string)}
-        </h1>
+        {titleKey ? (
+          <h1 className="truncate text-base font-medium text-foreground sm:text-lg">
+            {t(titleKey)}
+          </h1>
+        ) : null}
       </div>
 
       <div className="flex items-center gap-1 sm:gap-2">
+        <CommandSearch />
+        <Link
+          href="/notifications"
+          aria-label={
+            unread > 0
+              ? t("notificationsUnread", { count: unread })
+              : t("notifications")
+          }
+          aria-current={onNotifications ? "page" : undefined}
+          className={cn(
+            "relative flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+            onNotifications && "text-foreground",
+          )}
+        >
+          <Bell className="h-5 w-5" strokeWidth={1.75} />
+          {unread > 0 ? (
+            <span
+              aria-hidden
+              className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 font-mono text-[10px] leading-none text-primary-foreground tabular-nums"
+            >
+              {unread > 9 ? "9+" : unread}
+            </span>
+          ) : null}
+        </Link>
         <ModeToggle />
 
         <DropdownMenu>

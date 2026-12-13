@@ -55,7 +55,10 @@
     "leadRadar": "Lead Radar",
     "beebird": "BeeBird",
     "bdGroup": "Business development",
-    "opensNewTab": "Opens in a new tab"
+    "opensNewTab": "Opens in a new tab",
+    "groupWork": "Work",
+    "groupClients": "Clients",
+    "groupMessaging": "Messaging"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -73,11 +76,13 @@
     "menuProfile": "Profile",
     "menuSettings": "Settings",
     "menuSignOut": "Sign out",
-    "campaigns": "Campaigns",
-    "myWork": "My work",
-    "operations": "Operations",
-    "flows": "Flows",
-    "aiAgents": "AI agents"
+    "search": "Search",
+    "searchPlaceholder": "Search clients, campaigns, pages",
+    "searchCampaigns": "Campaigns",
+    "searchContacts": "Contacts",
+    "searchPages": "Pages",
+    "searchEmpty": "Nothing found",
+    "notificationsUnread": "Notifications, {count} unread"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -458,7 +463,8 @@
         "document": "document",
         "audio": "audio"
       },
-      "uploadFailed": "Upload failed."
+      "uploadFailed": "Upload failed.",
+      "sendMessage": "Send message"
     },
     "bubble": {
       "photo": "Photo",
@@ -564,7 +570,8 @@
       "removeTag": "Remove {tag}",
       "tagUpdateFailed": "Could not update contact tags.",
       "noDeals": "No deals",
-      "addNotePlaceholder": "Add a note"
+      "addNotePlaceholder": "Add a note",
+      "addNote": "Save note"
     },
     "aiBanner": {
       "pausedTitle": "AI assistant is paused here",
@@ -627,7 +634,9 @@
       "toastBulkDeleted": "{count} contacts deleted",
       "filterByTag": "Filter by {name}",
       "removeTagFilter": "Remove {name} filter",
-      "selectContact": "Select {name}"
+      "selectContact": "Select {name}",
+      "rowActions": "Actions for {name}",
+      "rowActionsHeader": "Actions"
     },
     "form": {
       "addTitle": "Add contact",
@@ -2423,14 +2432,18 @@
     "unknownActor": "Someone",
     "unknownContact": "a contact",
     "title": "Notifications",
-    "description": "Conversations other teammates assign to you show up here.",
+    "description": "Chats, tasks and creatives assigned to you, and creatives that need changes.",
     "markAllRead": "Mark all as read",
     "markReadFailed": "Failed to mark notification as read",
     "markAllFailed": "Failed to mark all as read",
     "retry": "Retry",
     "emptyTitle": "No notifications yet",
-    "emptyDesc": "You'll see an alert here when someone assigns you a conversation.",
-    "unread": "Unread"
+    "emptyDesc": "You'll see an alert here when someone assigns you a chat, a task or a creative.",
+    "unread": "Unread",
+    "taskAssignedTitle": "{actor} gave you a task",
+    "creativeAssignedTitle": "{actor} gave you a creative",
+    "changesRequestedTitle": "Changes requested on your creative",
+    "campaignWorkBody": "{item} · {campaign}"
   },
   "Agents": {
     "title": "AI agents",
@@ -3210,7 +3223,13 @@
       "overdue": "Overdue",
       "today": "Today",
       "daysLeft": "{days, plural, =0 {Today} =1 {Tomorrow} other {In # days}}",
-      "daysAgo": "{days, plural, =1 {1 day ago} other {# days ago}}"
+      "daysAgo": "{days, plural, =1 {1 day ago} other {# days ago}}",
+      "undo": "Undo",
+      "restored": "Restored",
+      "discardTitle": "Discard changes?",
+      "discardBody": "What you've typed here hasn't been saved.",
+      "keepEditing": "Keep editing",
+      "discard": "Discard"
     },
     "list": {
       "title": "Campaigns",
@@ -3411,6 +3430,15 @@
       "title": "Business development",
       "leadRadarHint": "Find companies to pitch",
       "beebirdHint": "Draft and send outreach from your Outlook"
+    },
+    "date": {
+      "pick": "Pick a date",
+      "previous": "Previous month",
+      "next": "Next month",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "nextWeek": "In a week",
+      "clear": "Clear"
     }
   }
 }

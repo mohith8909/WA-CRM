@@ -1,8 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import type React from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
+import { patchWork, type WorkTable } from './model';
 import type { CampaignWithWork, DepartmentLite, TeamMember } from './types';
 
 /** Everything a campaign row needs for health, progress and lead totals. */
@@ -45,7 +49,101 @@ export function useCampaigns(opts: { id?: string } = {}) {
     void reload();
   }, [reload]);
 
-  return { campaigns, loading, error, reload, supabase };
+  const ops = useWorkOps(supabase, campaigns, setCampaigns, reload);
+  return { campaigns, loading, error, reload, supabase, ops };
+}
+
+export interface WorkOps {
+  /** Changes a row on screen at once, then saves; puts it back if saving fails. */
+  update: (table: WorkTable, id: string, patch: Record<string, unknown>) => Promise<boolean>;
+  /** Removes a row at once and offers Undo for a few seconds. */
+  remove: (table: WorkTable, id: string) => Promise<void>;
+}
+
+/** How long the Undo button stays up after a delete. */
+export const UNDO_MS = 6000;
+
+function findRow(campaigns: readonly CampaignWithWork[], table: WorkTable, id: string) {
+  for (const c of campaigns) {
+    if (table === "channel_results") {
+      for (const h of c.campaign_channels) {
+        const r = (h.channel_results ?? []).find((x) => x.id === id);
+        if (r) return r as unknown as Record<string, unknown>;
+      }
+    } else {
+      const r = (c[table as Exclude<WorkTable, 'channel_results'>] as { id: string }[]).find(
+        (x) => x.id === id
+      );
+      if (r) return r as unknown as Record<string, unknown>;
+    }
+  }
+  return null;
+}
+
+function useWorkOps(
+  supabase: ReturnType<typeof createClient>,
+  campaigns: CampaignWithWork[],
+  setCampaigns: React.Dispatch<React.SetStateAction<CampaignWithWork[]>>,
+  reload: () => Promise<void>
+): WorkOps {
+  const t = useTranslations("Campaigns.common");
+  const latest = useRef(campaigns);
+  useEffect(() => {
+    latest.current = campaigns;
+  }, [campaigns]);
+
+  const update = useCallback<WorkOps["update"]>(
+    async (table, id, patch) => {
+      const before = latest.current;
+      setCampaigns((cs) => patchWork(cs, table, id, patch));
+      const { error } = await supabase.from(table).update(patch).eq("id", id);
+      if (error) {
+        setCampaigns(before);
+        toast.error(t("saveFailed", { message: error.message }));
+        return false;
+      }
+      void reload(); // picks up anything the database stamped (dates, counts)
+      return true;
+    },
+    [supabase, setCampaigns, reload, t]
+  );
+
+  const remove = useCallback<WorkOps["remove"]>(
+    async (table, id) => {
+      const row = findRow(latest.current, table, id);
+      if (!row) return;
+      const before = latest.current;
+      setCampaigns((cs) => patchWork(cs, table, id, null));
+      const { error } = await supabase.from(table).delete().eq("id", id);
+      if (error) {
+        setCampaigns(before);
+        toast.error(t("saveFailed", { message: error.message }));
+        return;
+      }
+      toast(t("deleted"), {
+        duration: UNDO_MS,
+        action: {
+          label: t("undo"),
+          onClick: async () => {
+            // Put back exactly what was there, same id, then its results.
+            const { channel_results: results, ...plain } = row as Record<string, unknown> & {
+              channel_results?: Record<string, unknown>[];
+            };
+            const { error: e1 } = await supabase.from(table).insert(plain);
+            if (!e1 && results?.length) {
+              await supabase.from("channel_results").insert(results);
+            }
+            if (e1) toast.error(t("saveFailed", { message: e1.message }));
+            else toast.success(t("restored"));
+            void reload();
+          },
+        },
+      });
+    },
+    [supabase, setCampaigns, reload, t]
+  );
+
+  return useMemo(() => ({ update, remove }), [update, remove]);
 }
 
 /** Account members and departments, for pickers and names. */

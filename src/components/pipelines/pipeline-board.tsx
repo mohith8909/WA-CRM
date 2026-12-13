@@ -82,7 +82,10 @@ export function PipelineBoard({
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     // Keyboard drag support: focus a card, Space to pick up, arrows to move,
     // Space to drop, Escape to cancel.
-    useSensor(KeyboardSensor),
+    // Space only, so Enter still opens the focused deal.
+    useSensor(KeyboardSensor, {
+      keyboardCodes: { start: ["Space"], cancel: ["Escape"], end: ["Space", "Enter"] },
+    }),
   );
 
   const activeDeal = activeDealId
@@ -239,10 +242,10 @@ function StageColumn({
     // a drag over the column header doesn't highlight the whole column.
     <div className="flex w-[85vw] min-w-[260px] max-w-[320px] shrink-0 snap-start flex-col rounded-xl border border-border bg-card p-4 lg:w-auto lg:max-w-none lg:flex-1 lg:basis-[260px] lg:shrink lg:snap-none">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="flex min-w-0 items-center gap-2 text-sm font-medium text-foreground">
+        <h2 className="flex min-w-0 items-center gap-2 text-sm font-medium text-foreground">
           <SwatchChip color={stage.color} />
           <span className="truncate">{stage.name}</span>
-        </h3>
+        </h2>
         <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
           {deals.length}
         </span>
@@ -299,19 +302,26 @@ function DraggableDealCard({
   onEdit: (deal: Deal) => void;
   landed: boolean;
 }) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useDraggable({
     id: deal.id,
   });
 
   return (
     <div
       ref={setNodeRef}
-      {...listeners}
-      {...attributes}
       style={{ opacity: isDragging ? 0.3 : 1, touchAction: "none" }}
       className={landed ? "motion-land rounded-xl" : undefined}
     >
-      <DealCard deal={deal} stage={stage} onEdit={onEdit} />
+      <DealCard
+        deal={deal}
+        stage={stage}
+        onEdit={onEdit}
+        dragHandle={{
+          ref: setActivatorNodeRef,
+          // The card is already a button, so keep its own role.
+          props: { ...attributes, role: undefined, ...listeners },
+        }}
+      />
     </div>
   );
 }

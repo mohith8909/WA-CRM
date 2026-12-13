@@ -217,7 +217,7 @@ const ScrollButton = ({ icon, onClick, disabled }: ScrollButtonProps) => {
   )
 }
 
-interface LegendProps extends React.OlHTMLAttributes<HTMLOListElement> {
+interface LegendProps extends React.HTMLAttributes<HTMLDivElement> {
   categories: string[]
   colors?: AvailableChartColorsKeys[]
   onClickLegendItem?: (category: string, color: string) => void
@@ -230,7 +230,7 @@ type HasScrollProps = {
   right: boolean
 }
 
-const Legend = React.forwardRef<HTMLOListElement, LegendProps>((props, ref) => {
+const Legend = React.forwardRef<HTMLDivElement, LegendProps>((props, ref) => {
   const {
     categories,
     colors = AvailableChartColors,
@@ -326,13 +326,16 @@ const Legend = React.forwardRef<HTMLOListElement, LegendProps>((props, ref) => {
   }, [checkScroll, enableLegendSlider])
 
   return (
-    <ol
+    // The wrapper is a div and the scrolling row is the list, so the
+    // legend items are direct children of an element with role="list".
+    <div
       ref={ref}
       className={cx("relative overflow-hidden", className)}
       {...other}
     >
       <div
         ref={scrollableRef}
+        role="list"
         tabIndex={0}
         className={cx(
           "flex h-full",
@@ -381,7 +384,7 @@ const Legend = React.forwardRef<HTMLOListElement, LegendProps>((props, ref) => {
           </div>
         </>
       ) : null}
-    </ol>
+    </div>
   )
 })
 

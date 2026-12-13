@@ -35,12 +35,12 @@ import { ChannelsPanel } from './channels-panel';
 import { CreativesPanel } from './creatives-panel';
 import {
   HealthBadge,
-  NativeSelect,
   ProgressBar,
   formatDay,
   formatMoney,
   formatNumber,
 } from './bits';
+import { ChoiceSelect } from './controls';
 
 const TABS = ['overview', 'tasks', 'ads', 'creatives'] as const;
 type Tab = (typeof TABS)[number];
@@ -51,7 +51,7 @@ export function CampaignDetail({ id }: { id: string }) {
   const { accountId, isOwner, isAdmin } = useAuth();
   const canEdit = useCan('send-messages');
   const canDelete = isOwner || isAdmin;
-  const { campaigns, loading, reload, supabase } = useCampaigns({ id });
+  const { campaigns, loading, reload, supabase, ops } = useCampaigns({ id });
   const team = useTeam();
   const [tab, setTab] = useState<Tab>('overview');
   const [editOpen, setEditOpen] = useState(false);
@@ -94,7 +94,7 @@ export function CampaignDetail({ id }: { id: string }) {
       <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 p-6">
         <Link
           href="/campaigns"
-          className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm"
+          className="touch-target text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm"
         >
           <ArrowLeft className="size-4" />
           {t('detail.back')}
@@ -152,7 +152,7 @@ export function CampaignDetail({ id }: { id: string }) {
       <div className="flex flex-col gap-3">
         <Link
           href="/campaigns"
-          className="text-muted-foreground hover:text-foreground inline-flex w-fit items-center gap-1.5 text-sm"
+          className="touch-target text-muted-foreground hover:text-foreground inline-flex w-fit items-center gap-1.5 text-sm"
         >
           <ArrowLeft className="size-4" />
           {t('detail.back')}
@@ -175,19 +175,18 @@ export function CampaignDetail({ id }: { id: string }) {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <HealthBadge level={health.level} className="mr-2" />
-            <NativeSelect
-              aria-label={t('form.status')}
-              className="h-8 w-40"
+            <ChoiceSelect
+              ariaLabel={t('form.status')}
+              size="sm"
+              className="w-40"
               value={c.status}
               disabled={!canEdit}
-              onChange={(e) => void setStatus(e.target.value as CampaignStatus)}
-            >
-              {CAMPAIGN_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {t(`status.${s}`)}
-                </option>
-              ))}
-            </NativeSelect>
+              choices={CAMPAIGN_STATUSES.map((s) => ({
+                value: s,
+                label: t(`status.${s}`),
+              }))}
+              onChange={(v) => void setStatus(v as CampaignStatus)}
+            />
             {conversationId ? (
               <Button
                 variant="outline"
@@ -371,18 +370,20 @@ export function CampaignDetail({ id }: { id: string }) {
         <TabsContent value="tasks" className="mt-4">
           <TasksPanel
             supabase={supabase}
+            ops={ops}
             accountId={accountId}
             campaignId={c.id}
             tasks={c.campaign_tasks}
             members={team.members}
             departments={team.departments}
             canEdit={canEdit}
-            onChange={() => void reload()}
+            onCreated={() => void reload()}
           />
         </TabsContent>
         <TabsContent value="ads" className="mt-4">
           <ChannelsPanel
             supabase={supabase}
+            ops={ops}
             accountId={accountId}
             campaignId={c.id}
             currency={c.currency}
@@ -395,6 +396,7 @@ export function CampaignDetail({ id }: { id: string }) {
         <TabsContent value="creatives" className="mt-4">
           <CreativesPanel
             supabase={supabase}
+            ops={ops}
             accountId={accountId}
             campaignId={c.id}
             creatives={c.campaign_creatives}

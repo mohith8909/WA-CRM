@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 import { Check } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { cn } from '@/lib/utils';
@@ -25,7 +24,7 @@ import {
 export function MyWork() {
   const t = useTranslations('Campaigns');
   const { user } = useAuth();
-  const { campaigns, loading, reload, supabase } = useCampaigns();
+  const { campaigns, loading, ops } = useCampaigns();
   const me = user?.id;
   const today = todayISO();
   const since = addDays(today, -RESULTS_STALE_DAYS);
@@ -68,15 +67,8 @@ export function MyWork() {
     )
     .sort((a, b) => Number(b.due) - Number(a.due));
 
-  async function markDone(id: string) {
-    const { error } = await supabase
-      .from('campaign_tasks')
-      .update({ status: 'done' })
-      .eq('id', id);
-    if (error)
-      return toast.error(t('common.saveFailed', { message: error.message }));
-    void reload();
-  }
+  const markDone = (id: string) =>
+    ops.update('campaign_tasks', id, { status: 'done' });
 
   return (
     <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-8 p-4 sm:p-6">
@@ -107,7 +99,9 @@ export function MyWork() {
                         type="button"
                         aria-label={t('tasks.markDone')}
                         onClick={() => void markDone(x.id)}
-                        className="border-border hover:border-primary flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors"
+                        role="checkbox"
+                        aria-checked={false}
+                        className="touch-target border-border hover:border-primary flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors"
                       >
                         <Check className="size-3.5 opacity-0 transition-opacity hover:opacity-60" />
                       </button>
@@ -211,7 +205,7 @@ export function MyWork() {
                       className={cn(
                         'w-28 text-right text-sm',
                         due
-                          ? 'text-[var(--swatch-orange)] hover:underline'
+                          ? 'text-status-warning hover:underline'
                           : 'text-muted-foreground'
                       )}
                     >

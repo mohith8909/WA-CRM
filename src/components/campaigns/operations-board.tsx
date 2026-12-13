@@ -61,7 +61,7 @@ export function OperationsBoard() {
       {
         label: t('ops.atRisk'),
         value: open.filter((x) => x.h.level === 'at_risk').length,
-        tone: 'text-[var(--swatch-orange)]',
+        tone: 'text-status-warning',
       },
       {
         label: t('ops.overdueTasks'),
@@ -254,7 +254,7 @@ export function OperationsBoard() {
                       <td
                         className={cn(
                           'px-4 py-2 text-right',
-                          r.blocked > 0 && 'text-[var(--swatch-orange)]'
+                          r.blocked > 0 && 'text-status-warning'
                         )}
                       >
                         {r.blocked}
