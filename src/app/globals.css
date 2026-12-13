@@ -101,6 +101,8 @@
  * colour at ~9% opacity. */
 :root,
 html[data-mode="dark"] {
+  /* Native controls (date pickers, selects, scrollbars) match the mode. */
+  color-scheme: dark;
   --background: #141415;
   --foreground: #ededed;
   --card: #19191b;
@@ -141,6 +143,7 @@ html[data-mode="dark"] {
 }
 
 html[data-mode="light"] {
+  color-scheme: light;
   --background: #fafafa;
   --foreground: #171717;
   --card: #ffffff;

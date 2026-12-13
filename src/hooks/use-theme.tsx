@@ -109,6 +109,32 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setMode(mode === "dark" ? "light" : "dark");
   }, [mode, setMode]);
 
+  // Until someone picks a mode, follow the device's light/dark setting
+  // live (the boot script already applied it at load).
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(MODE_STORAGE_KEY);
+    } catch {
+      // private browsing: treat as not saved
+    }
+    if (isMode(saved)) return;
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    const onChange = () => {
+      try {
+        if (isMode(localStorage.getItem(MODE_STORAGE_KEY))) return;
+      } catch {
+        // ignore
+      }
+      const next: Mode = mq.matches ? "light" : "dark";
+      setModeState(next);
+      document.documentElement.dataset.mode = next;
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
   // Sync from other tabs — change theme or mode in tab A, tab B
   // catches up without a refresh.
   useEffect(() => {
