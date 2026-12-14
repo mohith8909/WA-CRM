@@ -27,11 +27,14 @@ import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import type { Tag } from '@/types';
 
+// the logo's six colours, plus grey
 const PRESET_COLORS = [
-  { name: 'blue', value: '#5b8def' },
-  { name: 'orange', value: '#e08a3c' },
-  { name: 'purple', value: '#9a84e0' },
-  { name: 'green', value: '#4cc38a' },
+  { name: 'red', value: '#ff3325' },
+  { name: 'cyan', value: '#00a3ea' },
+  { name: 'blue', value: '#3169c9' },
+  { name: 'pink', value: '#ae2a73' },
+  { name: 'purple', value: '#792784' },
+  { name: 'green', value: '#8fd73a' },
   { name: 'grey', value: '#8a8f98' },
 ];
 

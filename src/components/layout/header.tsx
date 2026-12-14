@@ -59,7 +59,9 @@ export function Header({ onOpenSidebar }: HeaderProps) {
     "U";
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-4 lg:px-6">
+    <header className="relative flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-4 lg:px-6">
+      {/* the logo's spectrum, a thin line along the bottom edge (the brand signature) */}
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-px h-0.5 bg-[image:var(--gradient-spectrum)] opacity-80" />
       <div className="flex min-w-0 items-center gap-2">
         {/* Hamburger — mobile only. 44×44 hit target per Apple HIG. */}
         <button
@@ -96,7 +98,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
           {unread > 0 ? (
             <span
               aria-hidden
-              className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 font-mono text-[10px] leading-none text-primary-foreground tabular-nums"
+              className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-signal px-1 font-mono text-[10px] leading-none text-signal-foreground tabular-nums"
             >
               {unread > 9 ? "9+" : unread}
             </span>

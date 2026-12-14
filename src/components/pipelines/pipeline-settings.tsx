@@ -42,14 +42,16 @@ import {
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
-// Studio swatches (blue, orange, purple, green) plus a grey for
-// neutral stages like "Brief" or "Lost". Stored as hex because stage
-// colours live in the database and also render in other themes.
+// The logo's six colours (coral, sky blue, royal, magenta, plum, lime)
+// plus a grey for neutral stages like "Brief" or "Lost". Stored as hex
+// because stage colours live in the database and also render in other themes.
 const STAGE_COLORS = [
-  "#5b8def",
-  "#e08a3c",
-  "#9a84e0",
-  "#4cc38a",
+  "#ff3325",
+  "#00a3ea",
+  "#3169c9",
+  "#ae2a73",
+  "#792784",
+  "#8fd73a",
   "#8a8f98",
 ];
 

@@ -38,6 +38,7 @@ import {
   type DepartmentMember,
   type DepartmentVisibility,
 } from '@/lib/departments/model';
+import { SCREENS, screensOfDepartment, type Screen } from '@/lib/navigation/screens';
 import { SettingsPanelHead } from './settings-panel-head';
 
 export interface TeamMember {
@@ -46,6 +47,23 @@ export interface TeamMember {
   email: string | null;
   role: string;
 }
+
+// The screens column order and their names in the menu (Sidebar messages)
+const SCREEN_LABEL: Record<Screen, string> = {
+  dashboard: 'dashboard',
+  inbox: 'inbox',
+  campaigns: 'campaigns',
+  'my-work': 'myWork',
+  operations: 'operations',
+  contacts: 'contacts',
+  pipelines: 'pipelines',
+  broadcasts: 'broadcasts',
+  automations: 'automations',
+  flows: 'flows',
+  agents: 'aiAgents',
+  'lead-radar': 'leadRadar',
+  beebird: 'beebird',
+};
 
 export function DepartmentsSettings() {
   const t = useTranslations('Departments');
@@ -222,6 +240,20 @@ export function DepartmentsSettings() {
     );
   };
 
+  // Which screens a department sees: saving the first tick writes out its whole
+  // starting set with that change, so nothing else shifts under the admin
+  const toggleScreen = async (dept: Department, screen: Screen, on: boolean) => {
+    const current = new Set(screensOfDepartment(dept));
+    if (on) current.add(screen);
+    else current.delete(screen);
+    await run(`screen-${dept.id}-${screen}`, async () =>
+      supabase
+        .from('departments')
+        .update({ screens: SCREENS.filter((s) => current.has(s)) })
+        .eq('id', dept.id)
+    );
+  };
+
   // ---- render ------------------------------------------------------
   if (loading) {
     return (
@@ -248,6 +280,7 @@ export function DepartmentsSettings() {
       onAddMember={addMember}
       onRemoveMember={removeMember}
       onToggleVisibility={toggleVisibility}
+      onToggleScreen={toggleScreen}
     />
   );
 }
@@ -272,6 +305,11 @@ export interface DepartmentsSettingsViewProps {
     target: Department,
     on: boolean
   ) => void | Promise<void>;
+  onToggleScreen?: (
+    dept: Department,
+    screen: Screen,
+    on: boolean
+  ) => void | Promise<void>;
 }
 
 /** Presentational part of Settings → Departments (no data access). */
@@ -291,8 +329,10 @@ export function DepartmentsSettingsView({
   onAddMember,
   onRemoveMember,
   onToggleVisibility,
+  onToggleScreen,
 }: DepartmentsSettingsViewProps) {
   const t = useTranslations('Departments');
+  const tNav = useTranslations('Sidebar');
   const sorted = useMemo(() => sortDepartments(departments), [departments]);
   const grid = useMemo(() => visibilitySet(visibility), [visibility]);
   const teamById = useMemo(
@@ -559,6 +599,74 @@ export function DepartmentsSettingsView({
                       })}
                     </tr>
                   ))}
+                </tbody>
+              </table>
+            </CardContent>
+          </Card>
+        </section>
+      )}
+
+      {/* 3. Which screens each department sees */}
+      {sorted.length > 0 && onToggleScreen && (
+        <section className="flex flex-col gap-3">
+          <div>
+            <h3 className="text-foreground text-sm font-semibold">
+              {t('screensTitle')}
+            </h3>
+            <p className="text-muted-foreground mt-1 text-xs">
+              {t('screensHelp')}
+            </p>
+          </div>
+          <Card>
+            <CardContent className="overflow-x-auto p-0">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-border border-b">
+                    <th className="text-muted-foreground p-3 text-left text-xs font-medium">
+                      {t('screensCorner')}
+                    </th>
+                    {SCREENS.map((screen) => (
+                      <th
+                        key={screen}
+                        className="text-muted-foreground p-2 text-center text-xs font-medium whitespace-nowrap"
+                      >
+                        {tNav(SCREEN_LABEL[screen])}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {sorted.map((dept) => {
+                    const on = new Set(screensOfDepartment(dept));
+                    return (
+                      <tr
+                        key={dept.id}
+                        className="border-border border-b last:border-0"
+                      >
+                        <th
+                          scope="row"
+                          className="text-foreground p-3 text-left font-medium whitespace-nowrap"
+                        >
+                          {dept.name}
+                        </th>
+                        {SCREENS.map((screen) => (
+                          <td key={screen} className="p-2 text-center">
+                            <Checkbox
+                              checked={on.has(screen)}
+                              disabled={!canManage || busy === `screen-${dept.id}-${screen}`}
+                              onCheckedChange={(checked) =>
+                                void onToggleScreen(dept, screen, checked === true)
+                              }
+                              aria-label={t('screensCell', {
+                                department: dept.name,
+                                screen: tNav(SCREEN_LABEL[screen]),
+                              })}
+                            />
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </CardContent>

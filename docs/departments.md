@@ -36,6 +36,26 @@ Settings → **Departments**:
    the department that gets to look; each column is the department being
    looked at.
 
+## Which screens each department sees
+
+Settings → Departments → **Which screens each department sees** (migration
+`075_department_screens.sql`). Tick, per department, the screens its people
+can open: Dashboard, Inbox, Campaigns, My work, Operations, Contacts,
+Pipelines, Broadcasts, Automations, Flows, AI agents, and the website's Lead
+Radar and BeeBird. A hidden screen leaves the menu, the phone tab bar and
+Ctrl+K search, and opening its link sends the person to their start page.
+
+- Owners and admins see every screen.
+- Someone in several departments sees every screen any of them has.
+- Until you change a department's row it uses a starting set from its name
+  (Business Development: Dashboard, Inbox, Campaigns, My work, Contacts,
+  Pipelines, Lead Radar, BeeBird; see `src/lib/navigation/screens.ts`).
+- Before any department exists, everyone sees every screen.
+- Notifications and personal Settings are always open.
+
+This hides screens; it doesn't lock the data behind them. Chats are locked
+(above); deals, contacts and campaigns stay account-wide (below).
+
 ## Routing chats (agents)
 
 In the inbox, the department button in the chat header shows where a

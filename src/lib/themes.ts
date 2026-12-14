@@ -14,6 +14,7 @@
  */
 
 export const THEME_IDS = [
+  "brand",
   "cobalt",
   "violet",
   "emerald",
@@ -23,7 +24,7 @@ export const THEME_IDS = [
 
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export const DEFAULT_THEME: ThemeId = "cobalt";
+export const DEFAULT_THEME: ThemeId = "brand";
 
 export const STORAGE_KEY = "wacrm.theme";
 
@@ -67,6 +68,12 @@ export interface ThemeMeta {
 }
 
 export const THEMES: ReadonlyArray<ThemeMeta> = [
+  {
+    id: "brand",
+    name: "Brandtom & Brandter",
+    tagline: "Our own colours: the logo's blues, with coral for what needs attention.",
+    swatch: "#00a3ea",
+  },
   {
     id: "violet",
     name: "Violet",

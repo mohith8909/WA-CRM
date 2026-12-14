@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
@@ -9,7 +10,6 @@ import { useTotalUnread } from "@/hooks/use-total-unread";
 import {
   Bot,
   ClipboardCheck,
-  ExternalLink,
   Megaphone,
   Radar,
   Send,
@@ -121,17 +121,12 @@ const navGroups: { labelKey: string; items: NavItem[] }[] = [
   },
 ];
 
-// Business development tools live on the agency website's staff area
-// (same Microsoft sign-in). Shown to members of a department whose name
-// reads as business development or sales, and to the owner and admins.
-const STAFF_SITE_URL = (
-  process.env.NEXT_PUBLIC_STAFF_SITE_URL || "https://brandtomandbrandter.com"
-).replace(/\/+$/, "");
+// Business development tools (migrations 076–077). Shown to departments
+// ticked for them, and to owners and admins.
 const bdLinks = [
-  { href: `${STAFF_SITE_URL}/staff/radar`, labelKey: "leadRadar", icon: Radar },
-  { href: `${STAFF_SITE_URL}/staff/beebird`, labelKey: "beebird", icon: Send },
-];
-const BD_DEPARTMENT = /business|\bbd\b|sales/i;
+  { href: "/lead-radar", screen: "lead-radar", labelKey: "leadRadar", icon: Radar },
+  { href: "/beebird", screen: "beebird", labelKey: "beebird", icon: Send },
+] as const;
 
 const bottomNavItems = [
   { href: "/settings", labelKey: "settings", icon: Settings },
@@ -144,7 +139,8 @@ interface SidebarProps {
 }
 
 import { useTranslations } from "next-intl";
-import { useTeam } from "@/lib/campaigns/data";
+import { useScreenAccess } from "@/hooks/use-screen-access";
+import { canOpen } from "@/lib/navigation/screens";
 import { useMyWorkDue } from "@/hooks/use-my-work-due";
 
 export function Sidebar({ open = false, onClose }: SidebarProps) {
@@ -153,11 +149,15 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
   const { profile, profileLoading, account, accountRole, signOut } = useAuth();
   const totalUnread = useTotalUnread();
   const myWorkDue = useMyWorkDue();
-  const { departments, myDepartmentIds } = useTeam();
-  const showBd =
-    accountRole === "owner" ||
-    accountRole === "admin" ||
-    departments.some((d) => myDepartmentIds.includes(d.id) && BD_DEPARTMENT.test(d.name));
+  // Screens this person's departments can open (Settings › Departments); null = all
+  const { allowed } = useScreenAccess();
+  const groups = navGroups
+    .map((g) => ({ ...g, items: g.items.filter((item) => canOpen(item.href, allowed)) }))
+    .filter((g) => g.items.length > 0);
+  // the website's BD tools: owners and admins, and departments ticked for them
+  const staffLinks = bdLinks.filter((l) =>
+    allowed ? allowed.has(l.screen) : accountRole === "owner" || accountRole === "admin",
+  );
   // Only surface the account-name strip when it actually carries
   // information. A solo user's personal account is named after them
   // (the 017 signup trigger seeds it from `full_name`), so showing it
@@ -226,12 +226,10 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
         {/* Logo row. On mobile we put a close button here; on desktop the
             close button is hidden since the sidebar is always-visible. */}
         <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-4">
-          {/* Wordmark: the workspace's own name with a flat initial
-              mark (unslop). Falls back to the product name. */}
+          {/* Wordmark: the Brandtom & Brandter hexagon head with the
+              workspace's own name. Falls back to the product name. */}
           <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5 py-2">
-            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-foreground text-[13px] font-medium text-background">
-              {(account?.name || t("title")).trim().charAt(0).toUpperCase()}
-            </div>
+            <Image src="/brand/mark.png" alt="" width={26} height={26} className="h-[26px] w-[26px] shrink-0" priority />
             <span className="truncate text-[15px] font-medium text-foreground">
               {account?.name || t("title")}
             </span>
@@ -248,7 +246,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
 
         {/* Main navigation */}
         <nav className="flex-1 overflow-y-auto px-3 py-4">
-          {navGroups.map((group, gi) => (
+          {groups.map((group, gi) => (
           <div key={group.labelKey} className={cn(gi > 0 && "mt-5")}>
           <p className="mb-1 px-3 text-xs text-muted-foreground">{t(group.labelKey)}</p>
           <ul className="flex flex-col gap-0.5">
@@ -291,7 +289,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                     {dueCount > 0 && (
                       <span
                         aria-label={t("myWorkDue", { count: dueCount })}
-                        className="min-w-5 rounded-full bg-primary/15 px-1.5 text-center font-mono text-[11px] text-primary tabular-nums"
+                        className="min-w-5 rounded-full bg-signal px-1.5 text-center font-mono text-[11px] text-signal-foreground tabular-nums"
                       >
                         {dueCount > 99 ? "99+" : dueCount}
                       </span>
@@ -301,7 +299,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                         aria-label={t("unreadConversations", { count: totalUnread })}
                         className="relative flex h-2 w-2"
                       >
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+                        <span className="hex relative inline-flex h-2.5 w-2 bg-signal" />
                       </span>
                     )}
                   </Link>
@@ -312,23 +310,28 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
           </div>
           ))}
 
-          {showBd ? (
+          {staffLinks.length > 0 ? (
             <>
               <p className="mb-1 mt-5 px-3 text-xs text-muted-foreground">{t("bdGroup")}</p>
               <ul className="flex flex-col gap-1">
-                {bdLinks.map((item) => (
+                {staffLinks.map((item) => (
                   <li key={item.href}>
-                    <a
+                    <Link
                       href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={t("opensNewTab")}
-                      className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition-colors duration-150 hover:bg-muted/60 hover:text-foreground lg:py-2"
+                      aria-current={pathname.startsWith(item.href) ? "page" : undefined}
+                      className={cn(
+                        "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition-colors duration-150 lg:py-2",
+                        pathname.startsWith(item.href)
+                          ? "bg-muted font-medium text-foreground"
+                          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                      )}
                     >
-                      <item.icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                      <item.icon
+                        className={cn("h-4 w-4 shrink-0", pathname.startsWith(item.href) && "text-primary")}
+                        strokeWidth={1.75}
+                      />
                       <span className="flex-1">{t(item.labelKey)}</span>
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" strokeWidth={1.75} />
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>

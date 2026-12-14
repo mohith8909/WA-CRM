@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 import { useMyWorkDue } from "@/hooks/use-my-work-due";
 import { useTotalUnread } from "@/hooks/use-total-unread";
 import { OPEN_COMMAND_SEARCH } from "@/components/layout/command-search";
+import { useScreenAccess } from "@/hooks/use-screen-access";
+import { canOpen } from "@/lib/navigation/screens";
 
 /**
  * Phones and tablets: the five places people go most, one tap away, with
@@ -21,6 +23,7 @@ export function MobileTabBar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const params = useSearchParams();
   const unread = useTotalUnread();
   const due = useMyWorkDue();
+  const { allowed } = useScreenAccess();
 
   if (pathname.startsWith("/inbox") && params.get("c")) return null;
 
@@ -28,7 +31,7 @@ export function MobileTabBar({ onOpenMenu }: { onOpenMenu: () => void }) {
     { href: "/inbox", label: t("inbox"), icon: MessageSquare, count: unread },
     { href: "/my-work", label: t("myWork"), icon: ClipboardCheck, count: due },
     { href: "/campaigns", label: t("campaigns"), icon: Megaphone, count: 0 },
-  ];
+  ].filter((tab) => canOpen(tab.href, allowed)); // only screens this person's departments can open
 
   const item =
     "relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] transition-colors";
@@ -50,7 +53,7 @@ export function MobileTabBar({ onOpenMenu }: { onOpenMenu: () => void }) {
             <span className="relative">
               <tab.icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
               {tab.count > 0 ? (
-                <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 font-mono text-[10px] leading-none text-primary-foreground tabular-nums">
+                <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-signal px-1 font-mono text-[10px] leading-none text-signal-foreground tabular-nums">
                   {tab.count > 99 ? "99+" : tab.count}
                 </span>
               ) : null}

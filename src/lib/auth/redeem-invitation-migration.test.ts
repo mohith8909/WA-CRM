@@ -14,6 +14,12 @@ const tablesWithoutDomainData = new Set([
   "account_invitations",
   "member_presence",
   "pending_message_statuses",
+  // a copy of the website's Lead Radar feed (076), re-synced every 10 minutes
+  "radar_leads",
+  // BeeBird (077) is the agency's one shared workspace, never a personal account's
+  "beebird_leads",
+  "beebird_kv",
+  "beebird_files",
 ]);
 
 function accountScopedTables(): Set<string> {

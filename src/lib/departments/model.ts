@@ -13,6 +13,8 @@ export interface Department {
   name: string;
   is_reception: boolean;
   created_at: string;
+  /** Screens its people can open (migration 075); null = the starting set for its name. */
+  screens?: string[] | null;
 }
 
 export interface DepartmentMember {

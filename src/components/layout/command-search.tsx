@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
+import { useScreenAccess } from '@/hooks/use-screen-access';
+import { canOpen } from '@/lib/navigation/screens';
 import { contactSearchFilter } from '@/lib/contacts/search-filter';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -159,7 +161,15 @@ export function CommandSearch() {
     return () => clearTimeout(timer);
   }, [query, open, accountId, supabase]);
 
-  const results = useMemo(() => [...found, ...pages], [found, pages]);
+  // only what this person's departments can open (contacts open in the inbox or Contacts)
+  const { allowed } = useScreenAccess();
+  const results = useMemo(
+    () =>
+      [...found, ...pages].filter((r) =>
+        r.href ? canOpen(r.href, allowed) : canOpen('/inbox', allowed) || canOpen('/contacts', allowed),
+      ),
+    [found, pages, allowed],
+  );
 
   const go = useCallback(
     async (r: Result) => {

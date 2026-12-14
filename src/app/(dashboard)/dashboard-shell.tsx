@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { Sidebar } from "@/components/layout/sidebar";
 import { HomeRouter } from "@/components/layout/home-router";
+import { ScreenGuard } from "@/components/layout/screen-guard";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { Header } from "@/components/layout/header";
 import { AccountAccessAlert } from "@/components/layout/account-access-alert";
@@ -69,7 +70,8 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
           {/* Above every page: writes are being rejected and here's why.
               Renders nothing unless the account/role failed to resolve. */}
           <AccountAccessAlert />
-          {children}
+          {/* screens a department can't open aren't shown, even from a direct link */}
+          <ScreenGuard>{children}</ScreenGuard>
         </main>
         <Suspense fallback={null}>
           <MobileTabBar onOpenMenu={() => setSidebarOpen(true)} />

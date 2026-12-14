@@ -2128,6 +2128,10 @@
         "dark": "다크"
       },
       "themes": {
+        "brand": {
+          "name": "Brandtom & Brandter",
+          "tagline": "Our own colours: the logo's blues, with coral for what needs attention."
+        },
         "violet": {
           "name": "바이올렛",
           "tagline": "자신감에 경쾌함을 더한 기본 테마입니다."
@@ -2511,6 +2515,7 @@
     "defaultListButton": "메뉴"
   },
   "DashboardShell": {
+    "screenHidden": "That page isn't available to your department.",
     "loading": "불러오는 중...",
     "skipToContent": "본문으로 건너뛰기"
   },
@@ -3102,6 +3107,10 @@
     "gridHelp": "각 행은 부서입니다. 그 부서가 추가로 볼 수 있는 부서를 체크하세요. 각 부서는 항상 자기 채팅을 봅니다.",
     "gridCorner": "볼 수 있음 →",
     "gridCell": "{viewer}이(가) {target} 채팅을 볼 수 있음",
+    "screensTitle": "Which screens each department sees",
+    "screensHelp": "Ticked screens appear in the menu for that department's people; others are hidden and can't be opened from a link. Owners and admins see every screen. Someone in several departments sees all of their screens. Until you change a row, it uses a starting set for the department's name.",
+    "screensCorner": "Department",
+    "screensCell": "{department} can open {screen}",
     "own": "자기 부서",
     "created": "{name} 추가됨",
     "deleted": "{name} 삭제됨",
@@ -3465,5 +3474,310 @@
     "automatic": "자동",
     "saved": "시작 페이지를 저장했습니다",
     "failed": "저장하지 못했습니다"
+  },
+  "LeadRadar": {
+    "title": "Lead Radar",
+    "subtitle": "Companies showing signs they'll need an agency, read from the last 30 days of news. {hot} hot now, {due} follow-ups due.",
+    "search": "Search companies or places",
+    "show": "Show",
+    "filter": {
+      "open": "Open",
+      "mine": "Mine",
+      "due": "Follow-up due",
+      "all": "All"
+    },
+    "loading": "Loading leads…",
+    "loadFailed": "Couldn't load the leads",
+    "empty": "No leads match.",
+    "emptyNoSync": "No leads yet. They arrive from the website every 10 minutes once RADAR_FEED_KEY is set on both.",
+    "quiet": "out of the news",
+    "level": {
+      "hot": "Hot",
+      "warm": "Warm",
+      "watch": "Watch"
+    },
+    "status": {
+      "new": "New",
+      "contacted": "Contacted",
+      "talks": "In talks",
+      "won": "Won",
+      "nofit": "Not a fit"
+    },
+    "work": "Work this lead",
+    "fields": {
+      "status": "Status",
+      "owner": "Owner",
+      "value": "Deal value (₹)",
+      "followUp": "Follow up on",
+      "notes": "Notes"
+    },
+    "nobody": "Nobody",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Lead saved",
+    "saveFailed": "Couldn't save the lead",
+    "openDeal": "Open the deal",
+    "news": "In the news",
+    "contacts": {
+      "title": "Contacts",
+      "find": "Find contacts",
+      "refresh": "Refresh",
+      "looking": "Looking…",
+      "none": "Not looked up yet.",
+      "unnamed": "Name hidden",
+      "getEmail": "Get email",
+      "notConfigured": "Contact lookups aren't set up on the website yet.",
+      "failed": "The lookup didn't work. Try again later."
+    },
+    "view": {
+      "leads": "Companies",
+      "opps": "Opportunities"
+    },
+    "kind": {
+      "brief": "Brief or tender",
+      "sponsor": "Event sponsor",
+      "event": "Event",
+      "opening": "Opening or launch"
+    },
+    "opp": {
+      "add": "Add a link",
+      "addedBy": "added by {name}",
+      "sources": "Where it came from",
+      "url": "Link",
+      "title": "What it is",
+      "kind": "Kind",
+      "org": "Organisation (optional)",
+      "date": "Date (optional)",
+      "save": "Add to the list",
+      "added": "Added",
+      "remove": "Take off the list",
+      "removeConfirm": "Take this link off the list? Its deal stays in Pipelines.",
+      "error": {
+        "bad_url": "That link doesn't look right. It should start with https://",
+        "bad_title": "Say in a few words what it is.",
+        "exists": "Someone has already added that link.",
+        "bad_date": "That date doesn't look right.",
+        "failed": "That didn't work. Try again."
+      }
+    },
+    "digest": {
+      "label": "Morning email",
+      "outlook": "To your Outlook at 9 am, Monday to Saturday",
+      "bell": "In the bell at 9 am until you connect Outlook in BeeBird"
+    }
+  },
+  "BeeBird": {
+    "title": "BeeBird",
+    "subtitle": "Researches a lead, writes a brief, three emails and a pitch page, and sends them from your own Outlook once you approve. It stops the moment anyone replies.",
+    "loading": "Loading…",
+    "intro": "BeeBird reads this company's news, writes a brief, three emails and a pitch page for you to check. Nothing is sent until you approve.",
+    "playbookMissing": "The playbook (what we sell and our results) isn't filled in yet, so the emails will stay general. Fill it in under BeeBird › Setup.",
+    "assign": "Hand to BeeBird",
+    "researching": "BeeBird is reading their news and writing. This takes up to a minute.",
+    "tryAgain": "Try again",
+    "approving": "Approving…",
+    "approve": "Approve and send from my Outlook",
+    "writeAgain": "Write again",
+    "stop": "Stop",
+    "optOut": "Never email this person again",
+    "connectFirst": "Connect your Outlook under BeeBird › Setup before approving.",
+    "history": "History",
+    "views": "Pitch page opened {n, plural, one {# time} other {# times}}, last {when}",
+    "stage": {
+      "researching": "Researching",
+      "review": "Waiting for approval",
+      "approved": "Approved, sending soon",
+      "running": "Following up",
+      "finished": "Sequence done, no reply",
+      "replied": "Replied",
+      "stopped": "Stopped",
+      "error": "Needs attention"
+    },
+    "waiting": {
+      "paused": "BeeBird is paused",
+      "hours": "Waiting for office hours (Mon–Sat, 10 am–6 pm)",
+      "mailbox": "The sender's Outlook needs connecting again",
+      "cap": "Today's limit for this mailbox is reached",
+      "opted_out": "This person asked not to be emailed",
+      "bad_address": "The address didn't pass its check"
+    },
+    "brief": {
+      "title": "Brief",
+      "whyNow": "Why now",
+      "decisionMaker": "Who decides",
+      "fit": "Fit",
+      "offer": "What to offer",
+      "angle": "Opening angle",
+      "risks": "Risks",
+      "questions": "Questions for a first call"
+    },
+    "errors": {
+      "busy": "BeeBird is sending this one; stop it first.",
+      "mailbox": "Connect your Outlook first (BeeBird › Setup).",
+      "not_ready": "This isn't waiting for approval.",
+      "no_contact": "Choose who to write to first.",
+      "opted_out": "This person asked not to be emailed.",
+      "bad_address": "That address didn't pass its check. Choose another.",
+      "empty_email": "Every email needs text, and the first a subject.",
+      "placeholder": "An email still has a placeholder in curly brackets. Replace it first.",
+      "bad_email": "That isn't an email address.",
+      "not_editable": "This can't be changed now.",
+      "already_sent": "That email has already gone.",
+      "bad_step": "That email doesn't exist.",
+      "not_found": "This lead isn't on the Lead Radar any more.",
+      "file_missing": "An attached file was removed. Take it off the email.",
+      "too_many_files": "At most 3 files per email.",
+      "reconnect": "Microsoft asked for your Outlook to be connected again.",
+      "failed": "That didn't work. Try again."
+    },
+    "done": {
+      "assign": "Handed to BeeBird",
+      "again": "BeeBird is writing again",
+      "contact": "Contact saved",
+      "recheck": "Address checked",
+      "step": "Email saved",
+      "attach": "File attached",
+      "detach": "File removed",
+      "pitch": "Pitch page saved",
+      "approve": "Approved",
+      "stop": "Stopped",
+      "optout": "They won't be emailed again",
+      "handled": "Marked as yours"
+    },
+    "reply": {
+      "interested": "Interested",
+      "question": "Has a question",
+      "not_now": "Not now",
+      "opt_out": "Don't contact again",
+      "reply": "Replied",
+      "auto": "Automatic reply",
+      "open": "Open in Outlook",
+      "handled": "I'll take it from here"
+    },
+    "contact": {
+      "title": "Who to write to",
+      "pick": "Choose from their contacts",
+      "email": "Email",
+      "name": "Name",
+      "jobTitle": "Job title",
+      "save": "Use this contact",
+      "recheck": "Check again"
+    },
+    "email": {
+      "title": "Email {n} · day {day}",
+      "subject": "Subject",
+      "body": "Email text",
+      "detach": "Remove {name}",
+      "attach": "Attach a file",
+      "save": "Save email",
+      "status": {
+        "draft": "Draft",
+        "approved": "Approved",
+        "sent": "Sent",
+        "skipped": "Not sent",
+        "failed": "Failed"
+      }
+    },
+    "pitch": {
+      "title": "Pitch page",
+      "live": "live",
+      "notLive": "not live yet",
+      "headline": "Headline",
+      "intro": "Introduction",
+      "ideaTitle": "Idea {n} title",
+      "ideaBody": "Idea {n}",
+      "proof": "One result from our work (optional)",
+      "closing": "Closing line",
+      "save": "Save pitch page"
+    },
+    "pausedBanner": "BeeBird is paused: nothing is sent until someone restarts it under Setup.",
+    "outlook": {
+      "notConnected": "Your Outlook isn't connected yet, so BeeBird can't send for you. Connect it under Setup.",
+      "title": "Your Outlook",
+      "explain": "BeeBird sends from your own mailbox and reads replies in the same thread. You can disconnect any time.",
+      "connectedAs": "Connected as {account}.",
+      "connect": "Connect Outlook",
+      "reconnect": "Connect again",
+      "test": "Send me a test email",
+      "testSent": "Test email sent to your inbox",
+      "disconnect": "Disconnect",
+      "disconnected": "Outlook disconnected",
+      "result": {
+        "connected": "Outlook connected",
+        "cancelled": "Connecting was cancelled",
+        "expired": "That took too long. Try again.",
+        "not_you": "That mailbox isn't yours. Sign in to Microsoft with your own account.",
+        "consent": "Microsoft needs an admin to allow BeeBird's mail permissions first.",
+        "setup": "Outlook isn't set up on the server yet.",
+        "microsoft": "Microsoft didn't connect. Try again later."
+      }
+    },
+    "tabs": {
+      "leads": "Leads ({n} need you)",
+      "setup": "Setup"
+    },
+    "empty": "No leads handed to BeeBird yet.",
+    "openRadar": "Open the Lead Radar",
+    "sending": {
+      "title": "Sending",
+      "ai": "Writes with {label} ({model}): {used} of {limit} requests used today.",
+      "today": "You've sent {sent} of {cap} today",
+      "inHours": "office hours now",
+      "outOfHours": "outside office hours (Mon–Sat, 10 am–6 pm), so emails wait",
+      "noChecks": "Email checks aren't set up (REOON_API_KEY), so addresses can't be verified and BeeBird won't send.",
+      "testAi": "Test the AI",
+      "aiWorks": "The AI answered",
+      "pause": "Pause all sending",
+      "restart": "Restart sending",
+      "pausedNow": "All sending paused",
+      "restarted": "Sending restarted"
+    },
+    "playbook": {
+      "title": "Playbook",
+      "explain": "What BeeBird sells with. It never invents prices or results: it only uses what's here.",
+      "save": "Save playbook",
+      "saved": "Playbook saved",
+      "services": {
+        "label": "What we sell, with price ranges",
+        "hint": "One line each: the service, a typical package and its price range, and the smallest job we take.",
+        "example": "Brand identity (logo, colours, type, guidelines): ₹1.5–4 L"
+      },
+      "proof": {
+        "label": "Results and case studies",
+        "hint": "One per paragraph: the kind of client, the problem, what we did, the result. Only facts we can stand behind.",
+        "example": "D2C skincare brand, Chennai: launch campaign and social. 3x Instagram followers in 4 months."
+      },
+      "ideal": {
+        "label": "Our ideal client",
+        "hint": "Industries, cities, company size, typical budget, and who we turn down.",
+        "example": "Funded startups and growing D2C brands in South India. Not: political work, tobacco, betting."
+      },
+      "voice": {
+        "label": "How we sound",
+        "hint": "A few words on tone, and anything to always or never say.",
+        "example": "Warm, direct and confident, never pushy. Indian English."
+      },
+      "signoff": {
+        "label": "Email sign-off",
+        "hint": "Added under every email. '{name}' becomes the sender's name.",
+        "example": "'{name}'\nBrandtom & Brandter · Chennai"
+      }
+    },
+    "files": {
+      "title": "Files to attach",
+      "explain": "Decks, case studies and rate cards the team can attach to emails. PDF, images or Office files, up to 3 MB each.",
+      "remove": "Remove {name}",
+      "upload": "Upload a file",
+      "uploading": "Uploading…",
+      "errors": {
+        "empty_file": "That file is empty.",
+        "file_too_big": "Files can be up to 3 MB.",
+        "file_type": "Only PDF, PNG, JPG, Word, PowerPoint and Excel files.",
+        "file_in_use": "An unsent email to {company} still uses this file.",
+        "not_found": "That file is gone.",
+        "bad_request": "Choose a file first.",
+        "failed": "That didn't work. Try again."
+      }
+    }
   }
 }

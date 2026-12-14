@@ -51,7 +51,7 @@ export function HealthBadge({
     >
       <span
         aria-hidden
-        className={cn('size-2 rounded-full', HEALTH_DOT[level])}
+        className={cn('hex h-2.5 w-2', HEALTH_DOT[level])}
       />
       {t(level)}
     </span>
@@ -76,7 +76,7 @@ export function StatusDot({
   }[tone];
   return (
     <span className="inline-flex items-center gap-1.5 text-sm whitespace-nowrap">
-      <span aria-hidden className={cn('size-1.5 rounded-full', dot)} />
+      <span aria-hidden className={cn('hex h-2 w-[7px]', dot)} />
       {children}
     </span>
   );

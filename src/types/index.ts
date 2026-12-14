@@ -213,7 +213,9 @@ export type NotificationType =
   | 'conversation_assigned'
   | 'task_assigned'
   | 'creative_assigned'
-  | 'creative_changes_requested';
+  | 'creative_changes_requested'
+  | 'beebird'
+  | 'radar';
 
 export interface Notification {
   id: string;
@@ -225,6 +227,8 @@ export interface Notification {
   contact_id?: string;
   /** Set for campaign work notifications (073). */
   campaign_id?: string;
+  /** Set for BeeBird notifications (077): the Lead Radar lead. */
+  lead_key?: string;
   /** Who triggered it. Null when an automation/system assigned it. */
   actor_user_id?: string;
   title: string;

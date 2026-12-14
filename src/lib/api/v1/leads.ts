@@ -163,3 +163,18 @@ export function dealNotes(lead: LeadInput): string | null {
   ].filter(Boolean);
   return lines.length ? lines.join('\n').slice(0, 5000) : null;
 }
+
+/** Lead Radar status of a deal: the reverse of stageForStatus. */
+export function statusOfDeal(
+  stages: readonly StageLite[],
+  deal: { status: string | null; stage_id: string }
+): LeadStatus {
+  if (deal.status === 'won') return 'won';
+  if (deal.status === 'lost') return 'nofit';
+  const sorted = [...stages].sort((a, b) => a.position - b.position);
+  const open = sorted.filter((s) => !/won|closed|lost/i.test(s.name));
+  const list = open.length > 0 ? open : sorted;
+  const i = list.findIndex((s) => s.id === deal.stage_id);
+  // later stages (proposal, negotiation…) and other pipelines read as in talks
+  return i === 0 ? 'new' : i === 1 ? 'contacted' : 'talks';
+}

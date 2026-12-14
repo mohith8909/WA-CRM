@@ -5,7 +5,6 @@ import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { canSendMessages } from "@/lib/auth/roles";
-import { cn } from "@/lib/utils";
 import Link from "next/link";
 import type { Contact, Deal, ContactNote, Tag } from "@/types";
 import {
@@ -13,7 +12,6 @@ import {
   Mail,
   Copy,
   Check,
-  User,
   Tag as TagIcon,
   DollarSign,
   StickyNote,
@@ -111,7 +109,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
   // Load on contact change. setContactData/setTags run inside async
   // Supabase callbacks, not synchronously in the effect body.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     fetchContactData();
   }, [fetchContactData]);
 
@@ -194,6 +192,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
           <div className="flex flex-col items-center text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted text-lg font-semibold text-foreground">
               {contact.avatar_url ? (
+                // eslint-disable-next-line @next/next/no-img-element -- WhatsApp profile photos come from hosts next/image can't know in advance
                 <img
                   src={contact.avatar_url}
                   alt={displayName}

@@ -5,6 +5,7 @@ import {
   parseLead,
   shouldMoveStage,
   stageForStatus,
+  statusOfDeal,
 } from './leads';
 
 const STAGES = [
@@ -88,5 +89,20 @@ describe('deal updates', () => {
     expect(p.ok && dealNotes(p.lead)).toBe(
       'Contact: Asha, a@c.in\nNext step: Send deck'
     );
+  });
+});
+
+describe('statusOfDeal', () => {
+  it('reverses stageForStatus', () => {
+    for (const st of ['new', 'contacted', 'talks'] as const) {
+      const stage = stageForStatus(STAGES, st)!;
+      expect(statusOfDeal(STAGES, { status: 'open', stage_id: stage.id })).toBe(st);
+    }
+  });
+  it('reads won, lost and later stages', () => {
+    expect(statusOfDeal(STAGES, { status: 'won', stage_id: 'e' })).toBe('won');
+    expect(statusOfDeal(STAGES, { status: 'lost', stage_id: 'a' })).toBe('nofit');
+    expect(statusOfDeal(STAGES, { status: 'open', stage_id: 'd' })).toBe('talks');
+    expect(statusOfDeal(STAGES, { status: 'open', stage_id: 'zz' })).toBe('talks');
   });
 });

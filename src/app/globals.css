@@ -52,6 +52,8 @@
   --color-swatch-orange: var(--swatch-orange);
   --color-swatch-purple: var(--swatch-purple);
   --color-swatch-green: var(--swatch-green);
+  --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
   --color-status-good: var(--status-good);
   --color-status-warning: var(--status-warning);
   --color-status-serious: var(--status-serious);
@@ -96,26 +98,26 @@
 
 /* ---- MODE: neutral surfaces ---- */
 
-/* Neutral ramps follow unslop's graphite tokens: surfaces stay grey so
- * client content carries the colour. Hairlines are the primary text
- * colour at ~9% opacity. */
+/* Brandtom & Brandter surfaces: dark mode sits on the brand's ink
+ * (#0A0A0F), light mode on its warm paper (#F4F1EC), as on the website.
+ * Hairlines are the primary text colour at ~9% opacity. */
 :root,
 html[data-mode="dark"] {
   /* Native controls (date pickers, selects, scrollbars) match the mode. */
   color-scheme: dark;
-  --background: #141415;
-  --foreground: #ededed;
-  --card: #19191b;
-  --card-2: #1e1e20;
-  --card-foreground: #ededed;
-  --popover: #1c1c1e;
-  --popover-foreground: #ededed;
-  --secondary: #232325;
-  --secondary-foreground: #ededed;
-  --muted: #232325;
-  --muted-foreground: #a1a1a6;
-  --accent: #232325;
-  --accent-foreground: #ededed;
+  --background: #0a0a0f;
+  --foreground: #ededf0;
+  --card: #111117;
+  --card-2: #16161d;
+  --card-foreground: #ededf0;
+  --popover: #15151c;
+  --popover-foreground: #ededf0;
+  --secondary: #1c1c25;
+  --secondary-foreground: #ededf0;
+  --muted: #1c1c25;
+  --muted-foreground: #a3a3ae;
+  --accent: #1c1c25;
+  --accent-foreground: #ededf0;
   --destructive: #ec5d5e;
   --border: rgb(237 237 237 / 0.09);
   --input: rgb(237 237 237 / 0.11);
@@ -124,60 +126,70 @@ html[data-mode="dark"] {
   --chart-4: #3f3f43;
   --chart-5: #2c2c2f;
   --radius: 0.625rem;
-  --sidebar: #0f0f10;
-  --sidebar-foreground: #ededed;
-  --sidebar-accent: #232325;
-  --sidebar-accent-foreground: #ededed;
+  --sidebar: #07070b;
+  --sidebar-foreground: #ededf0;
+  --sidebar-accent: #1c1c25;
+  --sidebar-accent-foreground: #ededf0;
   --sidebar-border: rgb(237 237 237 / 0.08);
   --status-good: #4cc38a;
   --status-warning: #e0a13f;
   --status-serious: #e0823c;
   --status-critical: #ec5d5e;
-  /* Studio swatches: the only multi-colour palette in the app. Used for
-   * pipeline stages, departments and chart series, each colour meaning
-   * one thing. */
-  --swatch-blue: #5b8def;
-  --swatch-orange: #e08a3c;
-  --swatch-purple: #9a84e0;
-  --swatch-green: #4cc38a;
+  /* Brand swatches: the only multi-colour palette in the app (pipeline
+   * stages, chart series, status), from the logo: sky blue, coral,
+   * magenta and lime, lifted a little on ink so they read as text too. */
+  --swatch-blue: #00a3ea;
+  --swatch-orange: #ff5a4d;
+  --swatch-purple: #d0559b;
+  --swatch-green: #8fd73a;
+  /* Coral, kept for what needs attention: unread and notification counts.
+   * Ink text on it (5.6:1). */
+  --signal: #ff3325;
+  --signal-foreground: #0a0a0f;
+  /* The logo's spectrum, for the one thin line under the top bar */
+  --gradient-spectrum: linear-gradient(90deg, #ff3325, #ae2a73, #792784, #3169c9, #00a3ea, #8fd73a);
 }
 
 html[data-mode="light"] {
   color-scheme: light;
-  --background: #fafafa;
-  --foreground: #171717;
-  --card: #ffffff;
-  --card-2: #f7f7f8;
-  --card-foreground: #171717;
-  --popover: #ffffff;
-  --popover-foreground: #171717;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #171717;
-  --muted: #f4f4f5;
-  --muted-foreground: #5f5f66;
-  --accent: #f4f4f5;
-  --accent-foreground: #171717;
+  --background: #f4f1ec;
+  --foreground: #0a0a0f;
+  --card: #fbfaf7;
+  --card-2: #f7f4ef;
+  --card-foreground: #0a0a0f;
+  --popover: #fbfaf7;
+  --popover-foreground: #0a0a0f;
+  --secondary: #ebe7e0;
+  --secondary-foreground: #0a0a0f;
+  --muted: #ebe7e0;
+  --muted-foreground: #5c5a56;
+  --accent: #ebe7e0;
+  --accent-foreground: #0a0a0f;
   --destructive: #dc2626;
-  --border: rgb(23 23 23 / 0.09);
-  --input: rgb(23 23 23 / 0.12);
+  --border: rgb(10 10 15 / 0.1);
+  --input: rgb(10 10 15 / 0.13);
   --chart-2: #a1a1a6;
   --chart-3: #c4c4c8;
   --chart-4: #dadadd;
   --chart-5: #ebebed;
   --radius: 0.625rem;
-  --sidebar: #f6f6f7;
-  --sidebar-foreground: #171717;
-  --sidebar-accent: #ececee;
-  --sidebar-accent-foreground: #171717;
-  --sidebar-border: rgb(23 23 23 / 0.08);
+  --sidebar: #efebe4;
+  --sidebar-foreground: #0a0a0f;
+  --sidebar-accent: #e4dfd6;
+  --sidebar-accent-foreground: #0a0a0f;
+  --sidebar-border: rgb(10 10 15 / 0.09);
   --status-good: #15803d;
   --status-warning: #a16207;
   --status-serious: #c2410c;
   --status-critical: #dc2626;
-  --swatch-blue: #2f6fdb;
-  --swatch-orange: #c76a1c;
-  --swatch-purple: #7a5fd0;
-  --swatch-green: #16a34a;
+  /* the brand swatches, deepened so they read as text on paper */
+  --swatch-blue: #0077b0;
+  --swatch-orange: #d8261a;
+  --swatch-purple: #ae2a73;
+  --swatch-green: #4f8a1c;
+  --signal: #ff3325;
+  --signal-foreground: #0a0a0f;
+  --gradient-spectrum: linear-gradient(90deg, #ff3325, #ae2a73, #792784, #3169c9, #00a3ea, #8fd73a);
 }
 
 /* ---- ACCENT: primary color ---- */
@@ -209,9 +221,39 @@ html[data-theme="emerald"] {
   --sidebar-ring: oklch(0.62 0.16 162);
 }
 
-/* Default accent: studio blue. Dark text on the button in dark mode
- * (5.3:1), white text on a deeper blue in light mode (4.75:1). */
+/* Default accent: Brandtom & Brandter. The logo's sky blue on ink in dark
+ * mode (ink text on it, 7.6:1), royal blue on paper in light mode (white
+ * text on it, 5.4:1). Coral is kept for attention (--signal, above). */
 :root,
+html[data-theme="brand"] {
+  --primary: #00a3ea;
+  --primary-foreground: #0a0a0f;
+  --primary-hover: #33b5ee;
+  --primary-soft: rgb(0 163 234 / 0.12);
+  --primary-soft-2: rgb(0 163 234 / 0.2);
+  --ring: #00a3ea;
+  --chart-1: #00a3ea;
+  --sidebar-primary: #00a3ea;
+  --sidebar-primary-foreground: #0a0a0f;
+  --sidebar-ring: #00a3ea;
+}
+
+html[data-mode="light"][data-theme="brand"],
+html[data-mode="light"]:not([data-theme]) {
+  --primary: #3169c9;
+  --primary-foreground: #ffffff;
+  --primary-hover: #2a5bb0;
+  --primary-soft: rgb(49 105 201 / 0.1);
+  --primary-soft-2: rgb(49 105 201 / 0.18);
+  --ring: #3169c9;
+  --chart-1: #3169c9;
+  --sidebar-primary: #3169c9;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-ring: #3169c9;
+}
+
+/* Studio blue, the earlier default. Dark text on the button in dark mode
+ * (5.3:1), white text on a deeper blue in light mode (4.75:1). */
 html[data-theme="cobalt"] {
   --primary: #4a86ea;
   --primary-foreground: #0f0f10;
@@ -225,8 +267,7 @@ html[data-theme="cobalt"] {
   --sidebar-ring: #4a86ea;
 }
 
-html[data-mode="light"][data-theme="cobalt"],
-html[data-mode="light"]:not([data-theme]) {
+html[data-mode="light"][data-theme="cobalt"] {
   --primary: #2f6fdb;
   --primary-foreground: #ffffff;
   --primary-hover: #2a63c4;
@@ -386,3 +427,10 @@ html[data-mode="light"] .bubble-out {
   }
 }
 
+
+/* Brand signature: small colour marks (stage and tag swatches, status dots)
+ * are pointy-top hexagons, like the logo's cells */
+.hex {
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  border-radius: 0;
+}

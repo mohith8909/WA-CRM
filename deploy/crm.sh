@@ -113,9 +113,19 @@ cmd_backup() {
 
 cmd_tick() {
   local job=${1:-}
-  [[ "$job" == automations || "$job" == flows ]] || fail "usage: crm tick automations|flows"
+  [[ "$job" =~ ^(automations|flows|radar|beebird)$ ]] || fail "usage: crm tick automations|flows|radar|beebird"
   local secret; secret=$(get "$ENV_FILE" AUTOMATION_CRON_SECRET)
   curl -fsS --max-time 55 -H "x-cron-secret: $secret" "http://127.0.0.1:3000/api/$job/cron"
+}
+
+# Phase 3: copy the website's staff area (Lead Radar work, BeeBird) into the CRM, once.
+# Pauses BeeBird on the website first. Prints what was copied.
+cmd_import_website() {
+  need_root import-website
+  cmd_backup
+  local secret; secret=$(get "$ENV_FILE" AUTOMATION_CRON_SECRET)
+  curl -fsS --max-time 300 -X POST -H "x-cron-secret: $secret" "http://127.0.0.1:3000/api/radar/import"
+  echo
 }
 
 cmd_set() {
@@ -182,6 +192,7 @@ sudo crm migrate                apply new database migrations
 sudo crm backup                 back up the database now (also runs nightly)
 sudo crm auto-join DOMAIN OWNER_EMAIL [TENANT_ID] [agent|viewer]
                                 let colleagues join automatically on Microsoft sign-in
+sudo crm import-website         copy the website's Lead Radar and BeeBird work in (once, at the switch-over)
 EOF
 }
 
@@ -196,6 +207,7 @@ case "${1:-help}" in
   migrate)   shift; cmd_migrate "$@" ;;
   backup)    shift; cmd_backup "$@" ;;
   tick)      shift; cmd_tick "$@" ;;
+  import-website) shift; cmd_import_website "$@" ;;
   auto-join) shift; cmd_auto_join "$@" ;;
   help|-h|--help) cmd_help ;;
   *) fail "unknown command '$1'. Try: crm help" ;;

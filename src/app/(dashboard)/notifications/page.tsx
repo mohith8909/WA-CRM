@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { notificationsAccountFilter } from "@/lib/notifications/unread-count";
 import type { Notification } from "@/types";
-import { Bell, CheckCheck, ClipboardCheck, Loader2, Palette, RotateCcw, UserPlus } from "lucide-react";
+import { Bell, CheckCheck, ClipboardCheck, Loader2, Palette, Radar, RotateCcw, Send, UserPlus } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,8 @@ const TYPE_ICON: Record<Notification["type"], typeof Bell> = {
   task_assigned: ClipboardCheck,
   creative_assigned: Palette,
   creative_changes_requested: RotateCcw,
+  beebird: Send,
+  radar: Radar,
 };
 
 export default function NotificationsPage() {
@@ -153,6 +155,10 @@ export default function NotificationsPage() {
       } else if (n.campaign_id) {
         const tab = n.type === "task_assigned" ? "tasks" : "creatives";
         router.push(`/campaigns/${n.campaign_id}#${tab}`);
+      } else if (n.type === "radar") {
+        router.push("/lead-radar");
+      } else if (n.lead_key) {
+        router.push(`/beebird?key=${encodeURIComponent(n.lead_key)}`);
       }
     },
     [markRead, router],

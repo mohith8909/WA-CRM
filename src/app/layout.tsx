@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
-import { Geist_Mono, Instrument_Sans } from "next/font/google";
+import { DM_Sans, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/hooks/use-theme";
@@ -15,9 +15,9 @@ import {
   THEME_IDS,
 } from "@/lib/themes";
 
-// Instrument Sans for the interface (crafted, a little warm), Geist Mono
-// for figures and meta. Chosen in the unslop pass for an agency CRM.
-const sans = Instrument_Sans({
+// DM Sans for the interface, the Brandtom & Brandter website's typeface;
+// Geist Mono for figures and meta.
+const sans = DM_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
 });
@@ -45,7 +45,7 @@ const metadata: Metadata = {
     follow: false,
   },
   icons: {
-    icon: [{ url: "/icon" }],
+    icon: [{ url: "/icon.png" }],
   },
   formatDetection: {
     email: false,

@@ -1,10 +1,9 @@
 import { cn } from "@/lib/utils";
 
 /**
- * The studio swatch chip — a small colour sample like a printed
- * Pantone chip. It's the one place stage colours appear (unslop
- * signature), so a stage reads the same on the board, the dashboard
- * and the inbox.
+ * The swatch chip: a small hexagon in a stage's or tag's colour, like a
+ * cell of the Brandtom & Brandter logo. It's the one place stage colours
+ * appear, so a stage reads the same on the board, the dashboard and the inbox.
  */
 export function SwatchChip({
   color,
@@ -17,7 +16,7 @@ export function SwatchChip({
     <span
       aria-hidden
       className={cn(
-        "inline-block h-3 w-2.5 shrink-0 rounded-[2px] shadow-[inset_0_-3px_0_rgb(255_255_255/0.22),inset_0_0_0_1px_rgb(0_0_0/0.18)]",
+        "hex inline-block h-3 w-2.6 shrink-0",
         className,
       )}
       style={{ backgroundColor: color ?? "var(--chart-2)" }}
